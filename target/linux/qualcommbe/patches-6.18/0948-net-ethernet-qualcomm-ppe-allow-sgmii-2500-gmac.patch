@@ -1,0 +1,10 @@
+--- a/drivers/net/ethernet/qualcomm/ppe/ppe_port.c
++++ b/drivers/net/ethernet/qualcomm/ppe/ppe_port.c
+@@ -824,6 +824,7 @@ static int ppe_port_gmac_link_up(struct
+ 
+ 	/* Set GMAC speed */
+ 	switch (speed) {
++	case SPEED_2500:
+ 	case SPEED_1000:
+ 		val = GMAC_SPEED_1000;
+ 		break;

@@ -1,25 +1,13 @@
-# OpenWrt for the GL.iNet Flint 3 (GL-BE9300)
+# OpenWrt for the Zyxel WBE530
 
-<a href="https://ko-fi.com/C8Y320ZTT2"><img src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" height="36" alt="Buy Me a Coffee at ko-fi.com"></a>
-
-Mainline **OpenWrt** support for the **GL.iNet Flint 3 (GL-BE9300)** — Qualcomm
-**IPQ5332** (quad Cortex-A53) with tri-band Wi-Fi 7, a Realtek **RTL8372N** 10G
-switch and a **RTL8221B** 2.5G WAN PHY.
-
-> **This branch (`flint3-be9300`) is a complete, buildable OpenWrt tree.**
-> Clone it and build — there is nothing to drop into another checkout.
-> (An earlier `main` branch held a target *overlay*; it is retired and
-> preserved at the tag `archive/main-overlay`.)
+Mainline **OpenWrt** support for the **Zyxel WBE530** — Qualcomm **IPQ5332** (quad Cortex-A53) with tri-band Wi-Fi 7, a Qualcomm **QCA8386** switch, and **QCA8084** PHYs.
 
 Target: **`qualcommbe/ipq53xx`**, kernel **6.18**.
 
 > [!WARNING]
-> **Unofficial, community-maintained port — not affiliated with, endorsed by, or supported
-> by GL.iNet or the OpenWrt project.** Provided **as-is, with no warranty of any kind**.
-> Flashing third-party firmware carries real risk, including bricking the device, and may
-> void your hardware warranty. **Back up your eMMC first** — the ART partition holds your
-> unit's unique radio calibration data and MAC addresses and cannot be recovered from
-> anywhere else. If this router matters to you, test on a spare unit before relying on it.
+> **Unofficial, community-maintained port — not affiliated with, endorsed by, or supported by Zyxel or the OpenWrt project.** Provided **as-is, with no warranty of any kind**. Flashing third-party firmware carries real risk, including bricking the device, and may void your hardware warranty. **Back up your ART partition first** — it holds your unit's unique radio calibration data and MAC addresses and cannot be recovered from anywhere else. If this router matters to you, test on a spare unit before relying on it.
+
+This is a dual image device, which means it can have two OS images where one is usually used as a backup of the main.
 
 ## Hardware
 
@@ -27,347 +15,528 @@ Target: **`qualcommbe/ipq53xx`**, kernel **6.18**.
 |---|---|
 | SoC | Qualcomm IPQ5332, 4× Cortex-A53 |
 | Wi-Fi 2.4 GHz | on-SoC radio, ath12k over AHB |
-| Wi-Fi 5 / 6 GHz | 2× QCN9274, ath12k over PCIe |
-| Switch | RTL8372N, out-of-tree DSA driver (`realtek,rtl837x`); SoC↔switch link is 10GBASE-R |
-| WAN | RTL8221B 2.5G, USXGMII |
-| Storage | eMMC |
+| Wi-Fi 5 / 6 GHz | QCN9274, ath12k over PCIe |
+| Switch | Qualcomm QCA8386 with QCA8084 PHYs (out-of-tree DSA driver); SoC↔switch link is 2500BASE-X |
+| Ethernet Ports | 2× 1/2.5G LAN (no dedicated WAN) |
+| Storage | 512 MiB SPI-NAND + 16 MiB SPI-NOR |
 
 ## Status
+
+Working, although yet work in progress..
 
 | Subsystem | State |
 |---|---|
 | Boot / procd / SSH | working |
-| LAN (RTL8372N via DSA + EDMA/PPE) | working |
-| WAN (2.5G, USXGMII) | working, links at 2.5 Gbps |
+| LAN (QCA8386 via DSA + EDMA/PPE) | working, links at 1G/2.5G |
 | VLANs (bridge-vlan on DSA) | working |
-| PPE hardware flow offload | IPv4 LAN→WAN NAT (TCP/UDP, untagged or 802.1Q WAN) ~2.3 Gbit/s at ~1% CPU; opt-in via the firewall's hardware flow offloading. WAN→LAN and IPv6 in the next release |
-| Wi-Fi 7, all three bands | working |
+| PPE hardware flow offload | working |
+| Wi-Fi 7, all three bands | working (requires country to be set after boot) |
 | MLO (AP MLD across 2.4/5/6 GHz) | working |
-| DFS | working, including several BSSes per DFS radio started together |
+| DFS | working |
 | 802.11k / 802.11v | working |
-| eMMC sysupgrade + return to stock | working |
+| NAND sysupgrade + return to stock | working |
+| PoE | Needs test to understand if it works as expected or not |
+| Ethernet leds | Partially |
+| Device top only led | Needs test to understand if it works as expected or not |
 
-Throughput measured between two units over a 2.5G trunk: **~1.8–1.9 Gbit/s**.
+## A non exaustive list of stock firmware files
+
+~~~
+	'WBE530_7.00(ACLE.1)C0.zip'  
+	'WBE530_7.00(ACLE.2)C0.zip'  
+	'WBE530_7.10(ACLE.1)C0.zip'  
+	'WBE530_7.10(ACLE.2)C0.zip'  
+	'WBE530_7.20(ACLE.1)C0.zip'  
+	'WBE530_7.20(ACLE.2)C0.zip'  
+	'WBE530_7.30(ACLE.3)C0.zip'  
+	'WBE530_7.35(ACLE.0)C0.zip'  
+	'WBE530_7.40(ACLE.1)C0.zip'  
+~~~
+
+
+## Todo
+
+List of identified things that need or might need a review:
+
+* Ethernet: With the help of AI I was able to make it work with modifications of QCA8084 driver. An eye has to be keept on this so to ensure it keeps working when upgrading to new kernel or ethernet modules.
+Patches:
+
+> target/linux/qualcommbe/patches-6.18/0942-net-dsa-qca-add-qca8386-driver.patch  
+> target/linux/qualcommbe/patches-6.18/0943-net-phy-qca808x-bring-up-UNIPHY1-SerDes-in-switch-mo.patch  
+	target/linux/qualcommbe/patches-6.18/0944-net-phy-qca808x-configure-switch-core-memories-in-swi.patch
+> target/linux/qualcommbe/patches-6.18/0945-net-phy-qca808x-ignore-clk-set-rate-error.patch  
+> target/linux/qualcommbe/patches-6.18/0946-clk-qcom-nsscc-qca8k-mark-bridge-clocks-critical.patch  
+> target/linux/qualcommbe/patches-6.18/0947-net-ethernet-qualcomm-ppe-allow-qca-dsa-tag-passthrough.patch  
+> target/linux/qualcommbe/patches-6.18/0948-net-ethernet-qualcomm-ppe-allow-sgmii-2500-gmac.patch  
+> target/linux/qualcommbe/patches-6.18/998-pcs-ipq9574-50mhz-clkout-and-2500basex-mac.patch  
+> target/linux/qualcommbe/patches-6.18/9999-net-pcs-qcom-ipq9574-use-sgmii-plus-mac-0x820-for-2500basex.patch  
+
+* Audit boot log so to fix warnings that eventhough they do not prevent it to boot are not desirable.
+* Make /etc/fw_env.config at least for reading
 
 ## Known issues
 
-- **ath12k firmware hang under sustained load.** After hours with many clients
-  the Q6 can take a fatal error. Since 2026-09-28 the firmware coredump is
-  released automatically and the radios recover in seconds instead of staying
-  down; the cause of the crash itself is still open. Reported upstream.
-- **Kernel panic in netlink socket release**, seen six times since August on
-  both APs after hours of uptime (sockets of a bridge notification, hostapd
-  or wsdd2). The AP reboots itself in ~90 s (the panic log is kept, see
-  [Crash logs](#crash-logs)). wsdd2 is kept disabled as one
-  trigger; root cause under investigation with a KASAN kernel.
-- **Client kicks for "excessive missing ACKs"**: the driver's packet-loss
-  events are unreliable for multi-link stations, so hostapd's
-  `disassoc_low_ack` now defaults to 0 in these images (set it to 1 on a
-  wifi-iface to restore the old behaviour).
+- **Wifi macaddress do not differ**
+The 3 radio macaddresses are get the same value. As workaoround you have to specify one for each in /etc/config/wireless with option "option macaddr"
+
+- **Waiting for root device /dev/ubiblock0_1**
+At some point, during testing different builds, I come up with this issue where after flashing an image the device doesn't boot because it is waiting for the rootfs. In order to fix it, you have to erase the rootfs partition from ubi script with:
+
+~~~~
+echo 'Erasing rootfs partition to avoid UBI sequence number errors...'
+nand erase 0x0 0x5000000
+~~~~
+
+The following are issues mentioned in [perceival's Flint 3 tree](https://github.com/perceival/openwrt-flint3) that may or may not apply to this port. Further testing is needed so to refine this list of issues:
+
+- **ath12k firmware hang under sustained load.** After hours with many clients, the Q6 can take a fatal error. The firmware coredump is released automatically and the radios recover in seconds. The cause of the crash itself is still open; reported upstream.
+- **Regulatory domain requires manual configuration.** The ath12k firmware is "self-managed" and defaults to US rules if no country is set. Users must set their country in `/etc/config/wireless` (or via LuCI) for the radios to register properly and for legal operation in their region.
 - **PPE WAN RX FIFO overruns.** Roughly 0.07–0.09 % of packets at ~1.9 Gbit/s.
-  No longer the hard ~600 Mbit/s cap earlier builds had, but not zero.
-- **802.11r is incompatible with MLO.** hostapd's FT code has no MLD
-  awareness — do not enable 11r on an MLO SSID. 11k/11v are fine.
-
-## Testing the stock 2.4 GHz board file
-
-The image uses 2.4 GHz board data that is known to work with this firmware. GL's
-own firmware loads another board file for this board (`bdwlan.b12`), which has
-not yet been tried with the ath12k firmware. That file is not in this tree,
-because its licence is not settled, but you can build the test copy from your
-own unit's firmware. Run steps 1 and 2 from the top of this tree on a Linux PC
-with Python 3, git and squashfs-tools.
-
-1. Copy the unit's `0:WIFIFW` partition, which holds GL's Wi-Fi firmware, and
-   unpack it. Neither stock nor this build writes to that partition, so this
-   works on either:
-
-   ```sh
-   ssh root@192.168.1.1 'cat /dev/$(grep -l PARTNAME=0:WIFIFW /sys/class/block/mmcblk0p*/uevent | cut -d/ -f5)' > wifi_fw.img
-   unsquashfs -d wifi_fw wifi_fw.img
-   sha256sum wifi_fw/bdwlan.b12
-   ```
-
-   On GL's 4.9.0 and 4.10.1 firmware, `bdwlan.b12` has sha256
-   `93548746d39d8a5cbf97356c5ba44692b69ae4601cfdc36bf7440c634c3eedd2`.
-
-2. Build a `board-2.bin` container that keeps the board name and regdb of the
-   normal one and holds `bdwlan.b12` as its board data:
-
-   ```sh
-   git clone https://github.com/qca/qca-swiss-army-knife.git
-   E=$PWD/qca-swiss-army-knife/tools/scripts/ath12k/ath12k-bdencoder
-   mkdir bdf-test && cd bdf-test
-   python3 $E -e ../package/firmware/ipq-wifi/src/board-glinet_gl-be9300.ipq5332
-   cp ../wifi_fw/bdwlan.b12 'bus=ahb,qmi-chip-id=0,qmi-board-id=18.bin'
-   python3 $E -c board-2.json -o board-2.bin
-   ```
-
-   With the `bdwlan.b12` above, `board-2.bin` has sha256
-   `874f498cdde33cf1b0c791ab484e6af6455296f9b6d532bfd51337c213759f73`.
-
-3. Copy it to the unit outside the normal firmware search path, so nothing
-   loads it unless selected:
-
-   ```sh
-   ssh root@192.168.1.1 mkdir -p /lib/firmware/ath12k-test/ath12k/IPQ5332/hw1.0
-   ssh root@192.168.1.1 'cat > /lib/firmware/ath12k-test/ath12k/IPQ5332/hw1.0/board-2.bin' < board-2.bin
-   ```
-
-To select it on the unit until the next reboot:
-
-```sh
-wifi down
-echo -n /lib/firmware/ath12k-test > /sys/module/firmware_class/parameters/path
-rmmod ath12k_wifi7 ath12k
-modprobe ath12k && modprobe ath12k_wifi7
-sleep 30; wifi up
-```
-
-Then check that the 2.4 GHz network comes up (`iwinfo`, and `dmesg | grep ath12k`
-shows no board-data or firmware errors), and compare `iw dev <2.4 GHz interface> info`
-(txpower) and 2.4 GHz throughput with the normal file. The selection does not
-survive a reboot: if Wi-Fi does not come back, just reboot and the normal board
-file is used again. `rm -r /lib/firmware/ath12k-test` removes the test copy.
-Please report the result in the issue tracker.
+- **802.11r is incompatible with MLO.** hostapd's FT code has no MLD awareness — do not enable 11r on an MLO SSID. 11k/11v are fine.
 
 ## Building
 
 ```sh
-git clone -b flint3-be9300 https://github.com/perceival/openwrt-flint3.git
-cd openwrt-flint3
-./scripts/feeds update -a
-./scripts/feeds install -a
-make menuconfig     # Target System: Qualcomm Atheros 802.11be
-                    # Subtarget:     ipq53xx
-                    # Target Profile: GL.iNet GL-BE9300
-make -j"$(nproc)"
+  git clone -b wbe530 https://github.com/cthulux/openwrt-wbe530.git
+  cd openwrt-wbe530
+  ./scripts/feeds update -a
+  ./scripts/feeds install -a
+  make menuconfig     # Target System: Qualcomm Atheros 802.11be
+                      # Subtarget:     ipq53xx
+                      # Target Profile: Zyxel WBE530
+  make -j"$(nproc)"
 ```
 
-Images land in `bin/targets/qualcommbe/ipq53xx/`.
+Compiled images land in `bin/targets/qualcommbe/ipq53xx/`.
 
-### Don't want to build from source?
+## Before you can flash
 
-Pre-built reference images are published periodically on the
-**[Releases page](https://github.com/perceival/openwrt-flint3/releases)**, in three flavours:
 
-- **`vanilla`** — the exact, unmodified default this tree produces with zero customization
-  (no LuCI, `wpad-basic-mbedtls`) — what you'd get building it yourself with no changes
-- **`ap`** — full config (LuCI, tri-band MLO) plus the FT-over-MLO roaming series; what the
-  maintainer's own household runs
-- **`router`** — gateway role: LuCI, WireGuard, unbound, chrony, mDNS reflection; nftables
-  flowtable offload in software by default, PPE hardware offload opt-in (see Status)
+### Waiver program
 
-See the disclaimer above before flashing any of them.
+You may need to unlock your bootloader through the Waiver program
+
+I don't know if this step is strictly necesary or not, I just did it.
+
+1) Get serial your device Serial number
+    + Its printed on the back of your device: S/N: "S2...""
+    + If you don't have a sticker on the back of your device, you may get it from accessing you device from the local LAN
+    + Other option is Nebula
+    + Another option is getting it from Seral console Uboot:
+
+~~~
+IPQ5332# atsh
+SPI_ADDR_LEN=3
+SF: Detected MX25U12835F with page size 256 Bytes, erase size 64 KiB, total 16 MiB
+device 0 offset 0x660000, size 0x10000
+SF: 65536 bytes @ 0x660000 Read: OK
+Vendor name           : Zyxel Communications Corp.
+Product model         : WBE530
+System type           : 10
+MAC address           : (HERE IS YOUR MAC ADDRESS)
+Default country code  : ff
+Boot module debug flag: 0
+Hardware version      : Zyxel WBE530 IPQ53XX
+Serial number         : (HERE IS THE SERIAL NUMBER!)
+SNMP MIB level & OID  : 0606702736455030708091021121314151617181920
+Main feature bit      : 0
+Other feature bits    : e1 8b 00 00 00 00 00 00 00 00 88 00 00 00 00 00
+                        05 00 00 00 00 00 00 00 00 00 00 00 00 00
+HW test flag          : 0
+MFG flag              : 0
+MRD recovery flag     : 0
+IPQ5332#
+~~~
+
+2) Request the unlock of your device from: https://warranty-waiver.zyxel.com/
+
+3) They haven't provided me with any feedback (such as a key to apply or something like that).
+I guess they unlock the devices remotely
+According to documentation from waiver program, they provide a token you must execute so to unlock it.
+
+~~~
+    Execute Token via Console
+    Connect the console cable
+    Open terminal (115200 8N1)
+    Log in as admin
+    Enter _aladdin token command
+    The device will reboot automatically
+~~~
+
+### Serial console access (USB TTY is the easier one)
+
+Fist pin identified with a triangle image: do not connect anything.
+Then continue with the next pins in the following order: white, green and black
+
+**Important**: Careful, red cable should not be connected!
+
+The connect to serial tty with your favorite client:
+
+~~~
+picocom -b 115200 -d 8 -p n -f n /dev/ttyUSB0
+~~~
+
+
+### Downgrade your firmware
+
+You need to downgrade Zyxel stock firmware to versions: 7.00 or 7.10 which worked for me. Later versions are signed and didn't work for me.
+
+**Tip**: If downgrade doesn't work from TFTP, it did for me through the web GUI.
+
+### Get into slot A (Image 0)
+
+It is recommended to flash: slot A (Image0)
+In order to do so, you must be running: Slot B (Image1)
+
+You can check in which slot you are with:
+
+~~~
+    Router> debug dual-image show
+    BACK UP KERNEL	
+    Image0 Zldfs  Version	: 7.35(ACLE.0)
+    Image0 Status		: SUCCESS
+    Last Upgrade Time	: 2026-05-18 20:15:53
+  
+    KERNEL	
+    Image1 Zldfs  Version	: 7.40(ACLE.1)
+    Image1 Status		: SUCCESS
+    Last Upgrade Time	: 2026-08-28 19:40:10
+  
+    Current Image num	: 1
+    Current Image method	: Nebula firmware upgrade
+  
+    Next Boot image		: image1
+~~~
+
+Or if in TFTP mode (Uboot)
+
+~~~
+	IPQ5332# atds
+	SPI_ADDR_LEN=3
+	SF: Detected MX25U12835F with page size 256 Bytes, erase size 64 KiB, total 16 MiB
+	device 0 offset 0x90000, size 0x10000
+	SF: 65536 bytes @ 0x90000 Read: OK
+	SPI_ADDR_LEN=3
+	SF: Detected MX25U12835F with page size 256 Bytes, erase size 64 KiB, total 16 MiB
+	device 0 offset 0x400000, size 0x10000
+	SF: 65536 bytes @ 0x400000 Read: OK
+	image0 status: success  (0x2)
+	image1 status: success  (0x1)
+	Boot image   : image0
+~~~
+    
+### How to change slot?
+
+If you what to change the slot for either flashing or booting another image (say Stock Zyxel firmware):    
+
+1) Changing via Web GUI (Switches)Log in to the device web interface.
+	* Go to Maintenance > Firmware Upgrade (or Menu > Management > Maintenance > Firmware upgrade).
+	* Locate the Config Boot Image section after your firmware is uploaded.
+	* Select your desired image slot (e.g., Firmware 1 or Firmware 2).Click Apply or Save, then reboot the device.
+
+2) From serial console:
+~~
+show version or debug dual-image show   
+Router> configure terminal  
+Router(config)# set firmware boot number <1..2>  
+~~
+
+3) From uboot use the undocumented option "atgo" to boot into either slot 0 or slot 1:
+
+~~~
+	atgo 0  
+	atgo 1
+~~~
 
 ## Installing
 
-Full, hardware-verified instructions — including the round trip back to stock —
-are on the device page:
+The Zyxel WBE530 uses **NAND flash**. You have two main paths: flashing from U-Boot via TFTP (recommended for a first install or recovery) or upgrading from an existing OpenWrt system.
 
-**https://openwrt.org/toh/gl.inet/gl-be9300**
+### Method 1: Flashing from U-Boot via TFTP
 
-Short version: from stock firmware, use the **factory** image with
-`sysupgrade -F -n`. `-F` is required because stock does not recognise the
-image's board name (see below); the "missing section" warnings for
-`u-boot`/`tz`/`sb11` are expected. Do **not** force the plain sysupgrade
-image from stock.
+This is the recommended method for the first installation. The repository includes the necessary files in the `install/` directory:
 
-`-n` is **required**, not optional. Without it, stock's own
-`platform_copy_config` formats an ext4 filesystem inside the `rootfs`
-partition and copies GL's configuration into it, where OpenWrt can pick it
-up as its overlay. If the file is not a QSDK FIT (for example the sysupgrade
-image forced by mistake), it formats from offset 0 and destroys the stock
-rootfs, and only U-Boot recovery brings the unit back. Check the image's
-`sha256sum` against the build's `sha256sums` file before forcing it.
+- **`wbe530-install.its`** — the FIT image description file.
+- **`wbe530-install.scr`** — the U-Boot script that performs the flash (erases partitions and writes the UBI image).
 
-Back to stock from OpenWrt: `sysupgrade -n be9300-<version>.bin` (no `-F`
-needed; `-n` is required here too).
+#### Step 1: Generate the FIT image on your host
 
-Stock QSDK firmware may report `qcom,ipq5332-ap-mi01.6` as its board name.
-That is the generic Qualcomm MI01.6/RDP468 identity used by the vendor path,
-not the OpenWrt GL-BE9300 device identifier. The same compatible is used by
-the upstream Qualcomm RDP468 device tree, so it is intentionally not added to
-this profile's `SUPPORTED_DEVICES`: doing so would advertise the Flint 3 image
-as compatible with other hardware using that generic identity. The resulting
-stock compatibility warning is therefore expected; use the documented `-F`
-factory-image path instead (see [issue #9](https://github.com/perceival/openwrt-flint3/issues/9)).
-
-**Back up your eMMC first** — the ART partition holds this unit's radio
-calibration and MAC addresses and cannot be recovered from anywhere else.
-
-**Upgrading with kept settings from an older build.** Older images pinned every
-AP to an address derived from ART in `/etc/config/wireless`. On the first boot,
-`99-gl-be9300-wifi-macs-cleanup` removes those `macaddr` options, but only the
-exact values that script wrote, in the order it wrote them, and only if at least
-the first two are there. Each removal is logged in `dmesg`. Anything else is taken
-for your own and stays, including a single AP pinned to the ART address, or pinned
-addresses after you added, removed or reordered APs. This runs once:
-`/etc/gl-be9300-wifi-macs-cleaned` is kept over later upgrades and stops it from
-running again, so addresses you set afterwards stay. To go back to the defaults
-for an interface that kept one:
+On a Linux PC, with the `.its` and `.scr` files in the same directory, run:
 
 ```sh
-uci delete wireless.<iface>.macaddr
-uci commit wireless
-wifi reload
+mkimage -f wbe530-install.its /tmp/wbe530-install.itb
 ```
+
+This creates a single FIT image (`/tmp/wbe530-install.itb`) containing both the install script and the squashfs-factory UBI image (make sure the path to the `.ubi` file inside the `.its` points to your built image).
+
+#### Step 2: Serve the image via TFTP
+
+Copy the resulting `.itb` file to your TFTP server's root directory and ensure it is readable by the TFTP daemon.
+
+#### Step 3: Flash from U-Boot
+
+1.  Connect to the router's serial console and interrupt the boot process to enter U-Boot.
+2.  Configure the network (if not already set):
+    ```text
+    atna 192.168.20.135
+    atns serverip 192.168.20.176
+    ```
+3.  Load the FIT image and execute the install script:
+    ```text
+    atnf wbe530-install.itb
+    atnz
+    ```
+4.  Reboot so to boot your new image:
+    ```text
+    atns
+    ```
+    The script will erase the necessary partitions (avoiding the UBI sequence number error) and flash the OpenWrt image.
+
+> **Important:** The install script erases the `rootfs` and `rootfs_1` partitions before writing. It does **not** touch the `0:ART` partition, preserving your calibration data and MAC addresses.
+
+### Method 2: Upgrading from an existing OpenWrt system
+
+If you already have OpenWrt running, use the `sysupgrade` image:
+
+```sh
+sysupgrade -n /tmp/openwrt-qualcommbe-ipq53xx-zyxel_wbe530-squashfs-sysupgrade.bin
+```
+
+The `-n` flag is **required** to avoid keeping incompatible settings from older builds. No `mkimage` step is needed here—OpenWrt generates the sysupgrade image automatically during the build.
+
+### Returning to stock firmware
+
+Only possible if you flash just one Current Image num is 1 and do not erase/flash both roofs partitions.
+
+**Important**: Further testing is needed to confirm this. I can't due to because of an accident during development I erased both rootfs. But I can confirm that before that, I was able to run both OS; Zyxel Stock firmware and OpenWRT by booting one slot or the other.
+
+### ART, board-2.bin, firmware-2.bin, *.mdt and *.mbn files for IPQ5332 & QCN9274
+
+#### ART: Is automatically extracted from 0:ART partition using the following offsets:
+
+~~~
+#ath12k/IPQ5332/hw1.0/cal-ahb-c000000.wifi.bin
+		caldata_extract "0:ART" 0x1000 0x20000
+#ath12k/QCN9274/hw2.0/cal-pci-0001:01:00.0.bin
+		caldata_extract "0:ART" 0x58800 0x27800
+~~~
+
+#### Firmware and BDF IPQ5332 & QCN9274: 
+
+At first I tried to make it work with the device files I extracted from the firmware but they didn't work. I did many testing using board-id=11 (which is the one used in Stock firmware). So finally using files from [Telecominfraproject](https://github.com/Telecominfraproject/wlan-ap) for device NWA130BE did work.
+
+So all files are already included, this is for refference in case you want to build yours:
+
+##### IPQ5332: 
+
+* board-2.bin add board-id=255
+
+~~~
+]$ ath12k-bdencoder -e board-2.bin
+bus=ahb,qmi-chip-id=0,qmi-board-id=18.bin created size: 63488
+bus=ahb,qmi-chip-id=0,qmi-board-id=255.bin created size: 63488
+bus=ahb,qmi-chip-id=0,qmi-board-id=18.regdb created size: 25656
+bus=ahb,qmi-chip-id=0,qmi-board-id=255.regdb created size: 25656
+~~~
+
+Convert files to mbn format:
+~~~
+ pil-squasher firmware_files/src/IPQ5332/hw1.0/q6_fw0.mbn   package/firmware/ath12k-firmware-wbe530/src/IPQ5332/hw1.0/q6_fw0.mdt
+ pil-squasher firmware_files/src/IPQ5332/hw1.0/q6_fw1.mbn   package/firmware/ath12k-firmware-wbe530/src/IPQ5332/hw1.0/q6_fw1.mdt
+ pil-squasher firmware_files/src/IPQ5332/hw1.0/iu_fw.mbn   package/firmware/ath12k-firmware-wbe530/src/IPQ5332/hw1.0/iu_fw.mdt
+~~~
+
+##### QCN9274: 
+
+board-2.bin add board-id=255
+
+~~~
+[hernan@pulgosahost TEST]$ ath12k-bdencoder -e board-2.bin
+bus=pci,qmi-chip-id=0,qmi-board-id=4121.bin created size: 161792
+bus=pci,qmi-chip-id=0,qmi-board-id=255.bin created size: 161792
+bus=pci,qmi-chip-id=0,qmi-board-id=4121.regdb created size: 25656
+bus=pci,qmi-chip-id=0,qmi-board-id=255.regdb created size: 25656
+~~~
+
+Creation of firmware-2.bin
+
+~~~
+  ath12k-fwencoder --create \
+  --amss_dualmac=amss_dualmac.bin \
+  --m3=m3.bin \
+  --features=multi-qrtr-id,mlo \
+  --output=firmware-2.bin
+~~~
+
+For refference, this is my working image:
+
+~~~
+root@openwrt_wbe530:~# find /lib/firmware/ath12k/
+/lib/firmware/ath12k/
+/lib/firmware/ath12k/IPQ5332
+/lib/firmware/ath12k/IPQ5332/hw1.0
+/lib/firmware/ath12k/IPQ5332/hw1.0/board-2.bin
+/lib/firmware/ath12k/IPQ5332/hw1.0/board.bin
+/lib/firmware/ath12k/IPQ5332/hw1.0/iu_fw.mbn
+/lib/firmware/ath12k/IPQ5332/hw1.0/q6_fw0.mbn
+/lib/firmware/ath12k/IPQ5332/hw1.0/q6_fw1.mbn
+/lib/firmware/ath12k/IPQ5332/hw1.0/regdb.bin
+/lib/firmware/ath12k/IPQ5332/hw1.0/cal-ahb-c000000.wifi.bin
+/lib/firmware/ath12k/QCN9274
+/lib/firmware/ath12k/QCN9274/hw2.0
+/lib/firmware/ath12k/QCN9274/hw2.0/amss.bin
+/lib/firmware/ath12k/QCN9274/hw2.0/amss_dualmac.bin
+/lib/firmware/ath12k/QCN9274/hw2.0/board-2.bin
+/lib/firmware/ath12k/QCN9274/hw2.0/board.bin
+/lib/firmware/ath12k/QCN9274/hw2.0/firmware-2.bin
+/lib/firmware/ath12k/QCN9274/hw2.0/m3.bin
+/lib/firmware/ath12k/QCN9274/hw2.0/regdb.bin
+/lib/firmware/ath12k/QCN9274/hw2.0/cal-pci-0001:01:00.0.bin
+~~~
 
 ## Recovery
 
 From least to most invasive:
 
-1. **Settings broken, system boots:** hold the reset button for more than
-   5 seconds while OpenWrt is running and release it. That is a factory reset
-   (`firstboot`), and the unit comes back at 192.168.1.1.
-2. **System does not finish booting:** failsafe. Power on and watch the white
-   LED. While it blinks during early boot, press reset briefly, and it switches
-   to a fast blink. Connect a PC with a static 192.168.1.2/24 to **LAN1** and
-   run `ssh root@192.168.1.1`. Then `mount_root` to get at the configuration,
-   or `firstboot -y && reboot`.
-3. **No kernel at all (bad flash):** the U-Boot recovery server. Power off,
-   hold reset, power on and keep holding for about 5 seconds. A web server
-   then answers at 192.168.1.1 (PC on 192.168.1.2/24). Upload a **stock GL.iNet
-   firmware** (`be9300-<version>.bin` from https://dl.gl-inet.com/router/be9300/),
-   let it flash and reboot into stock, and then reinstall OpenWrt from stock as
-   described above. The same server also has upload forms that write U-Boot
-   itself and the `0:ART` partition, with no authentication or check. Never use
-   those: ART holds this unit's calibration and MACs.
-
-What the recovery server does with *non-stock* images is GL's own code (the
-Qualcomm U-Boot it is based on has no web server), and GL ships no U-Boot in
-its firmware images, so it can only be read from a unit's bootloader:
-
-- `…-squashfs-factory.bin` carries the same U-Boot script as GL's images
-  (`flashinit mmc; flupdate set mmc; imxtract … hlos && flash 0:HLOS;
-  imxtract … rootfs && flash rootfs; flupdate clear`; in Qualcomm's U-Boot
-  `flupdate` only selects the flash type). If the server runs it, the image
-  is flashed. That is reported from the bootloader in PR #114, not tested.
-- the `…-initramfs-uImage.itb` is **not** flashed. The server reports "HTTP
-  ugrade is done" but the eMMC is unchanged. The image is left in RAM at
-  0x50000000, where `bootm 0x50000000` from the serial console can start it
-  (see the device page). This is what the device page measured, and it
-  matches the PR's analysis of the `.itb`.
-- `…-squashfs-sysupgrade.bin` is rejected.
-
-For a guaranteed result, use a stock image there.
-
-### U-Boot environment (`fw_printenv`)
-
-The images set up `fw_env.config` for the GL-BE9300 with stock's layout:
-`0:APPSBLENV` at offset 0, 256 KiB, the environment size of Qualcomm's
-U-Boot for IPQ5332. It was checked on a unit running stock 4.10.1, where
-`0:APPSBLENV` is 256 KiB, stock's own `/etc/fw_env.config` reads
-`/dev/mmcblk0p6 0x0 0x40000`, and `fw_printenv` shows no "Bad CRC" warning.
-To repeat the check on your own unit, run this **while it still runs
-stock**:
-
-```sh
-cat /etc/fw_env.config      # must read: /dev/mmcblk0p6 0x0 0x40000
-fw_printenv >/dev/null      # must print no "Bad CRC" warning
-```
-
-The entry is only created on a fresh install (or after
-`/etc/config/ubootenv` is removed); a keep-settings upgrade from an older
-build keeps its empty configuration. To add it by hand on a running unit:
-
-```sh
-echo "$(. /lib/functions.sh; find_mmc_part 0:APPSBLENV) 0x0 0x40000" > /etc/fw_env.config
-fw_printenv >/dev/null      # again: no "Bad CRC"
-```
-
-**Never run `fw_setenv` after `fw_printenv` has warned "Bad CRC, using
-default environment".** `fw_setenv` would then write the tools' generic
-default environment (`bootcmd=run distro_bootcmd`) with a valid CRC, and
-this U-Boot would no longer boot the firmware. Remove `/etc/fw_env.config`
-instead and report the output of the stock check above.
-
-## A failed upgrade
-
-Once an upgrade has begun, ssh and the system log are gone, and if it fails the
-unit reboots at once, so its reason only shows on the serial console. The script
-also writes the reason to the kernel log. If the unit comes back on its old system,
-look in `/sys/fs/pstore/console-ramoops-0` before the next reboot. This has not
-been tried on hardware yet. Failures that can be found before the upgrade begins,
-such as too little RAM or a missing tool, are reported by `sysupgrade` itself
-unless `-F` is given.
-
-## Crash logs
-
-A kernel panic reboots the unit after `kernel.panic` (3 s). If the panic path
-hangs instead, the watchdog bites at most 5 s later. Why a crashed AP takes
-~90 s to answer again cannot be settled from source. Probably most of it is
-the normal boot (U-Boot, kernel, and loading the Wi-Fi firmware for three
-radios), but a panic path that hangs until a watchdog bite would look the
-same from outside. The timestamps in the saved crash logs, or a serial
-console, will tell.
-
-The kernel log of the crash survives that reboot in RAM (ramoops, 1 MiB
-reserved at 0x4da00000). On the next boot `/etc/init.d/save-pstore` copies
-it to `/root/pstore/NNNN-<date>/` (`dmesg-ramoops-*` is the panic,
-`console-ramoops-*` the console of the crashed boot), keeps the last 10
-crashes, and says so in the kernel log (`dmesg | grep pstore`, also in
-`logread`). The RAM copy is only cleared once every record has been copied
-to the flash-backed overlay, synced and compared with the original. If the
-overlay is not on flash (it fell back to tmpfs, for example because the
-crash damaged it) or a copy fails, the records stay in `/sys/fs/pstore` and
-can be copied by hand. `/root/pstore` is kept across sysupgrades that keep
-settings. A power cut, or pulling the plug instead of waiting for the
-reboot, loses the RAM copy.
-
-U-Boot only collects its own crash dump (and waits for "any key within
-10s") when the download-mode cookie in TCSR (0x193D100, bit 4) is set. Linux
-clears it at boot (`qcom_scm.download_mode=off`, the default), so a panic
-reboots straight into a normal boot.
-
-## Other boards
-
-Only the GL-BE9300 is tested here. The tree is a `qualcommbe/ipq53xx` target, and anything that
-is not board-specific — the IPQ5332 clocks, PCIe, PPE/EDMA Ethernet and hardware offload, ath12k
-Wi-Fi and the firmware-recovery handler — is shared by every IPQ53xx device. What a new board
-needs is a device tree, an image definition and, if its switch is not a Realtek RTL837x, a
-matching switch driver.
-
-**Defined in this tree, untested by me** (images are not published for them):
-
-| Board | SoC | Switch | Flash | Origin | Notes |
-|---|---|---|---|---|---|
-| GL.iNet GL-BE6500 | IPQ5332 + QCN9274 | RTL837x (same driver) | NAND (UBI) | [JiaY-shi](https://github.com/JiaY-shi/openwrt) | closest relative; builds from this tree |
-| Ubiquiti UniFi 7 Pro XGS | IPQ5332 | none (single 10G PHY) | eMMC + SPI-NOR | Til Kaiser, upstream [#25185](https://github.com/openwrt/openwrt/pull/25185) | needs a bootloader downgrade (newer ones enforce signatures) |
-
-**Other IPQ53xx devices with community work** (not in this tree):
-
-| Device | SoC | Switch | Status |
-|---|---|---|---|
-| Xiaomi BE3600 Pro (RN01) | IPQ5312 | Motorcomm YT9215S | ported on top of the upstream ipq53xx PR (Ethernet, storage, boot reported working) — [#23161](https://github.com/openwrt/openwrt/pull/23161) |
-
-**Upstream:** OpenWrt main has no IPQ53xx support yet. The subtarget is proposed in
-[openwrt/openwrt#23161](https://github.com/openwrt/openwrt/pull/23161) (open). The RTL8372N
-switch driver used here exists only in this tree.
-
-**Testers wanted.** If you own a GL-BE6500, a UniFi 7 Pro XGS or another IPQ53xx device and are
-comfortable with a serial console and an eMMC/NAND backup, I would like to hear from you: open an
-issue with the model, a boot log from stock and a photo of the board. Board support that nobody
-can test stays unpublished, and a second set of hands is the fastest way to change that. PRs
-bringing up another board on top of this branch are welcome too.
+1.  **TFTP with Serial console** I was able to recover untill I accidentally flashed booth rootfs images.
+2.  **Chip flashing of backup images** Only availabable if you did a backup. Which I didn't dare to test.
+3.  **Other ways** I don't know other ways 
 
 ## Upstream
 
-Patches from this work that have gone upstream or are in review:
-
-- `wifi: ath12k: advertise AP_VLAN interface mode for IPQ5332` (linux-wireless)
-- hostapd WDS/AP_VLAN `bss->ctx` fix (applied by Jouni Malinen)
-- ath12k `hw_scan` NULL-deref report (with the Qualcomm dev team)
+Once IPQ5332 architecture lands in upstream OpenWRT this port will be integrated.
 
 ## Links
 
-- Forum thread: https://forum.openwrt.org/t/gl-inet-flint-3-exploration-gl-be9300-ipq5332/250267
-- Device page: https://openwrt.org/toh/gl.inet/gl-be9300
-- Q6/PAS research notes: [`2.4GHZ-Q6-PAS-FINDINGS.md`](2.4GHZ-Q6-PAS-FINDINGS.md)
+- Forum thread: TBD
+- Device page: TBD
 
 ## Credits
 
-Built on [JiaY-shi's](https://github.com/JiaY-shi/openwrt) GL-BE6500 tree, which
-provided the working IPQ5332 Wi-Fi and RTL837x DSA foundation. Thanks to
-everyone contributing hardware findings and testing via the issue tracker and
-the forum thread.
+Built on top of [perceival's Flint 3 tree](https://github.com/perceival/openwrt-flint3), which provided the working IPQ5332 Wi-Fi foundation and [Telecominfraproject](https://github.com/Telecominfraproject/wlan-ap) for ath12k firmware and BDF files and NWA130BE DTS. Thanks to everyone contributing hardware findings and testing via the issue tracker and the forum thread.
+
+## Stock firmware uboot
+
+~~~
+Format: Log Type - Time(microsec) - Message - Optional Info
+Log Type: B - Since Boot(Power On Reset),  D - Delta,  S - Statistic
+S - QC_IMAGE_VERSION_STRING=BOOT.XF.0.3.1.1-00111-IPQ90xxLZB-1
+S - IMAGE_VARIANT_STRING=IPQ5332LA
+S - OEM_IMAGE_VERSION_STRING=san-w175-ma3-1-03
+S - Boot Interface: SPI
+S - Secure Boot: Off
+S - Boot Config @ 0x000a602c = 0x000002c1
+S - JTAG ID @ 0x000a607c = 0x1023d0e1
+S - OEM ID @ 0x000a6080 = 0x00000000
+S - Serial Number @ 0x000a60a8 = 0x774f173a
+S - OEM Config Row 0 @ 0x000a4058 = 0x0000000000000000
+S - OEM Config Row 1 @ 0x000a4060 = 0x0000000000000000
+S - Feature Config Row 0 @ 0x000a4018 = 0x0000800004000001
+S - Feature Config Row 1 @ 0x000a4020 = 0x0000000000000000
+S - Feature Config Row 2 @ 0x000a4028 = 0x0000000000000000
+S - FM_VERSION @ 0x000a4004 = 0x00000005
+S - TAG_VERSION @ 0x000a4004 = 0x00000000
+S - FEATURE ID @ 0x000a4000 = 0x00000000
+S - PBL Patch Ver: 1
+S - TME-L LCS: 0x0b
+S - I-cache: Off
+S - D-cache: Off
+B -      3413 - PBL, Start
+B -       959 - bootable_media_detect_entry, Start
+B -      2474 - bootable_media_detect_success, Start
+B -      2615 - elf_loader_entry, Start
+B -      2618 - auth_hash_seg_entry, Start
+B -     12460 - auth_hash_seg_exit, Start
+B -     13116 - elf_segs_hash_verify_entry, Start
+B -    441301 - elf_segs_hash_verify_exit, Start
+B -    503101 - auth_xbl_sec_hash_seg_entry, Start
+B -    503164 - auth_xbl_sec_hash_seg_exit, Start
+B -    525339 - xbl_sec_segs_hash_verify_entry, Start
+B -    525341 - xbl_sec_segs_hash_verify_exit, Start
+B -    546266 - PBL, End
+B -    453382 - SBL1, Start
+B -   1257728 - GCC [RstStat:0x0, RstDbg:0x600000] WDog Stat : 0x4
+B -   1260504 - System Reset Reason : Power on Reset [0x20]
+B -   1265750 - clock_init, Start
+D -       579 - clock_init, Delta
+B -   1273954 - boot_flash_init, Start
+D -     12474 - boot_flash_init, Delta
+B -   1289479 - sbl1_ddr_set_default_params, Start
+D -        61 - sbl1_ddr_set_default_params, Delta
+B -   1296097 - boot_config_data_table_init, Start
+D -      2867 - boot_config_data_table_init, Delta - (615 Bytes)
+B -   1304973 - CDT Version:2,Platform ID:8,Major ID:6,Minor ID:0,Subtype:0
+B -   1310676 - Image Load, Start
+D -      6619 - OEM_MISC Image Loaded, Delta - (0 Bytes)
+B -   1320070 - Image Load, Start
+D -      5002 - PMIC Image Loaded, Delta - (0 Bytes)
+B -   1327939 - sbl1_ddr_set_params, Start
+B -   1332728 - CPR configuration: 0x3a7
+B -   1336174 - Pre_DDR_clock_init, Start
+D -         0 - Pre_DDR_clock_init, Delta
+D -         0 - sbl1_ddr_set_params, Delta
+B -   1406965 - Image Load, Start
+D -        91 - APDP Image Loaded, Delta - (0 Bytes)
+B -   1412912 - Image Load, Start
+D -    110562 - TME-L FW Image Loaded, Delta - (54032 Bytes)
+B -   1523627 - Image Load, Start
+D -      2562 - Auth Metadata
+D -      4728 - Segments hash check
+D -     65179 - QSEE Dev Config Image Loaded, Delta - (35328 Bytes)
+B -   1590941 - Image Load, Start
+D -    127185 - Auth Metadata
+D -    182909 - Segments hash check
+D -   2256176 - QSEE Image Loaded, Delta - (1339856 Bytes)
+B -   3848215 - Image Load, Start
+D -      2470 - Auth Metadata
+D -     65849 - Segments hash check
+D -    781685 - APPSBL Image Loaded, Delta - (488888 Bytes)
+B -   4633163 - SBL1, End
+D -   4183502 - SBL1, Delta
+S - Flash Throughput, 690 KB/s  (1919391 Bytes,  2780920 us)
+S - Core 0 Frequency, 800 MHz
+S - DDR Frequency, 1200 MHz
+  
+  
+U-Boot 2016.01 (Jun 02 2026 - 07:16:29 +0000)
+  
+DRAM:  smem ram ptable found: ver: 2 len: 4
+1 GiB
+NAND:  QPIC controller support serial NAND
+ID = 3b7c2
+Vendor = c2
+Device = b7
+Serial Nand Device Found With ID : 0xc2 0xb7
+Serial NAND device Manufacturer:MX35UF4GE4AD-Z4I
+Device Size:512 MiB, Page size:4096, Spare Size:256, ECC:8-bit
+qpic_nand: changing oobsize to 160 from 256 bytes
+SPI_ADDR_LEN=3
+SF: Detected MX25U12835F with page size 256 Bytes, erase size 64 KiB, total 16 MiB
+ipq_spi: page_size: 0x100, sector_size: 0x10000, size: 0x1000000
+528 MiB
+MMC:
+In:    serial@78AF000
+Out:   serial@78AF000
+Err:   serial@78AF000
+machid: 8060000
+MMC Device 0 not found
+SPI_ADDR_LEN=3
+SF: Detected MX25U12835F with page size 256 Bytes, erase size 64 KiB, total 16 MiB
+device 0 offset 0x660000, size 0x10000
+SF: 65536 bytes @ 0x660000 Read: OK
+Hit any key to stop autoboot:  0
+  
+Net:   MAC0 addr:(HIDEN)
+EDMA ver 1 hw init
+Num rings - TxDesc:1 (23-23) TxCmpl:1 (23-23)
+RxDesc:1 (15-15) RxFill:1 (7-7)
+ipq5332_edma_alloc_rings: successfull
+ipq5332_edma_setup_ring_resources: successfull
+ipq5332_edma_configure_rings: successfull
+ipq5332_edma_hw_init: successfull
+eth0
+PCI0 is not defined in the device tree
+PCI Link Intialized
+PCI2 is not defined in the device tree
+IPQ5332#
+~~~

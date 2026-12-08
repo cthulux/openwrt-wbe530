@@ -1,0 +1,11 @@
+--- a/drivers/net/pcs/pcs-qcom-ipq9574.c
++++ b/drivers/net/pcs/pcs-qcom-ipq9574.c
+@@ -361,7 +361,7 @@ static int ipq_pcs_config_mode(struct ip
+ 		break;
+ 	case PHY_INTERFACE_MODE_2500BASEX:
+ 		mask |= PCS_MODE_SGMII_MODE_MASK;
+-		val = PCS_MODE_2500BASEX | PCS_MODE_SGMII_MODE_MAC;
++		val = 0x0820;
+ 		misc2 = PCS_MISC2_MODE_SGMII_PLUS;
+ 		rate = 312500000;
+ 		break;

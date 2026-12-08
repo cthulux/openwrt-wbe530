@@ -43,6 +43,10 @@ platform_do_upgrade() {
 		CI_KERNPART="kernel0"
 		fit_do_upgrade "$1"
 		;;
+	zyxel,wbe530)
+		CI_UBIPART="rootfs"
+		nand_do_upgrade "$1"
+		;;
 	*)
 		echo "Sysupgrade is not supported on your board yet."
 		return 1
@@ -54,7 +58,7 @@ platform_check_image() {
 	[ "$#" -gt 1 ] && return 1
 
 	case "$(board_name)" in
-	gl.inet,gl-be6500)
+	gl.inet,gl-be6500|	zyxel,wbe530)
 		return 0
 		;;
 	gl.inet,gl-be9300)
@@ -63,6 +67,9 @@ platform_check_image() {
 	ubnt,u7-pro-xgs)
 		fit_check_image "$1"
 		;;
+        *ap-mi01.6*)
+                board_name="ap-mi01.6"
+                ;;
 	*)
 		echo "Sysupgrade is not supported on your board yet."
 		return 1

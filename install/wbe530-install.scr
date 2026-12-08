@@ -1,0 +1,69 @@
+#echo '========== ART DUMP =========='
+#sf probe
+#sf info
+#tftpput 0x50000000 0x100000 192.168.20.176:art_populated_old.bin
+#sf read 0x50000000 0x301000 0x20000
+#tftpput 0x50000000 0x20000 192.168.20.176:cal_ahb_backup_new.bin
+#echo '========== ART DUMP COMPLETE =========='
+
+echo '---------- show version ----------'
+version
+
+echo '---------- show help ----------'
+help
+
+echo '---------- show printenv all ----------'
+printenv
+
+echo '---------- show printenv bootargs ----------'
+printenv bootargs
+
+echo '---------- show printenv bootcmd ----------'
+printenv bootcmd
+
+echo '---------- show printenv imgaddr ----------'
+printenv imgaddr
+
+echo '---------- show printenv serverip ----------'
+printenv serverip
+
+echo '---------- show printenv ipaddr ----------'
+printenv ipaddr
+
+echo '---------- show bdinfo ----------'
+bdinfo
+
+echo '---------- show smeminfo ----------'
+smeminfo
+
+echo '---------- show mii info ----------'
+mii info
+
+echo '---------- show printenv ethact ethaddr ipaddr serverip ----------'
+printenv ethact ethaddr ipaddr serverip
+
+#echo 'This commands don't work: partitions|board_id|board_name|hw_id|model|mtdparts'
+
+if test "$soc_hw_version" = "201a0100" || test "$soc_hw_version" = "201a0101"; then
+echo 'soc_hw_version : Validation success'
+else
+echo 'soc_hw_version : failed'
+exit 1
+fi
+
+if test "$machid" = "8060000"; then
+echo 'machid : Validation success'
+else
+echo 'machid : failed'
+exit 1
+fi
+
+echo '---------- Enable once if after flash, on booting the new image you have this error ( Waiting for root device /dev/ubiblock0_1...) ----------'
+#nand erase 0x0 0x5000000
+
+setenv full_update_only 0
+xtract_n_flash $imgaddr openwrt-ubi rootfs || exit 1
+setenv full_update_only 0
+xtract_n_flash $imgaddr openwrt-ubi rootfs_1 || exit 1
+
+exit 0

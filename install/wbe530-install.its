@@ -1,0 +1,41 @@
+/dts-v1/;
+
+/ {
+    description = "OpenWrt WBE530 install image";
+    #address-cells = <1>;
+    
+    compat-models = [8b e1];
+
+    images {
+        script {
+            description = "install.scr";
+            data = /incbin/("wbe530-install.scr");
+            type = "script";
+            arch = "arm64";
+            os = "linux";
+            compression = "none";
+        };
+
+        openwrt-ubi {
+            description = "openwrt-wbe530-ubi";
+            data = /incbin/("../bin/targets/qualcommbe/ipq53xx/openwrt-qualcommbe-ipq53xx-zyxel_wbe530-squashfs-factory.ubi");
+            type = "firmware";
+            arch = "arm64";
+            os = "linux";
+            compression = "none";
+            hash {
+                algo = "crc32";
+            };
+        };
+    };
+
+    configurations {
+        default = "config@mi01.6";
+        config@mi01.6 {
+            description = "OpenWrt WBE530";
+            kernel = "openwrt-ubi";
+            fdt = "openwrt-ubi";
+            script = "script";
+        };
+    };
+};

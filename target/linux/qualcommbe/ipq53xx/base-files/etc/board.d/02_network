@@ -3,6 +3,7 @@
 # Copyright (c) 2011-2015 OpenWrt.org
 #
 
+. /lib/functions.sh
 . /lib/functions/uci-defaults.sh
 . /lib/functions/system.sh
 
@@ -30,6 +31,23 @@ ipq53xx_setup_interfaces()
 	gl.inet,gl-be9300)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "wan"
 		;;
+	zyxel,wbe530)
+		ucidef_set_interfaces_lan_wan "lan" "wan"
+		mtd=$(find_mtd_index myzyxel)
+		if [ -n "$mtd" ]; then
+			lan_mac=$(dd if="/dev/mtd$mtd" bs=4096 skip=3970 count=4 2>/dev/null | tr -c '0-9A-Fa-f_wbeWBE' '\n' | sed -n 's/.*[Ww][Bb][Ee]530_\([0-9a-fA-F]\{12\}\).*/\1/p' | grep -iv '001349000001' | head -n 1)
+			[ -n "$lan_mac" ] || lan_mac=$(tr -c '0-9A-Fa-f_wbeWBE' '\n' < "/dev/mtd$mtd" | sed -n 's/.*[Ww][Bb][Ee]530_\([0-9a-fA-F]\{12\}\).*/\1/p' | grep -iv '001349000001' | head -n 1)
+			lan_mac=$(echo "$lan_mac" | sed 's/\(..\)/\1:/g;s/:$//' | tr 'A-F' 'a-f')
+		fi
+		if [ -n "$lan_mac" ]; then
+			wan_mac=$(macaddr_add "$lan_mac" 1)
+			ucidef_set_network_device_mac "lan" "$lan_mac"
+			ucidef_set_network_device_mac "wan" "$wan_mac"
+			ucidef_set_interface_macaddr "lan" "$lan_mac"
+			ucidef_set_interface_macaddr "wan" "$wan_mac"
+			ucidef_set_label_macaddr "$lan_mac"
+		fi
+		;;
 	*)
 		echo "Unsupported hardware. Network interfaces not initialized"
 		;;
@@ -54,6 +72,14 @@ ipq53xx_setup_wlan()
 		# Unprogrammed: leave the country unset (no fallback, as before);
 		# hotplug.d/ieee80211/40-gl-wireless-country logs what to do.
 		[ "${#country}" = 2 ] && ucidef_set_country "$country"
+		;;
+	zyxel,wbe530)
+            	art=$(find_mtd_part "0:ART")
+            	if [ -n "$art" ]; then 
+			country=$(dd if="$art" bs=1 skip=136 count=2 2>/dev/null | \
+			tr '[:lower:]' '[:upper:]' | tr -dc 'A-Z')
+                [ "${#country}" = 2 ] && ucidef_set_country "$country"
+            	fi
 		;;
 	esac
 }

@@ -1,0 +1,22 @@
+--- a/drivers/net/pcs/pcs-qcom-ipq9574.c
++++ b/drivers/net/pcs/pcs-qcom-ipq9574.c
+@@ -360,7 +360,8 @@ static int ipq_pcs_config_mode(struct ip
+ 		misc2 = PCS_MISC2_MODE_SGMII;
+ 		break;
+ 	case PHY_INTERFACE_MODE_2500BASEX:
+-		val = PCS_MODE_2500BASEX;
++		mask |= PCS_MODE_SGMII_MODE_MASK;
++		val = PCS_MODE_2500BASEX | PCS_MODE_SGMII_MODE_MAC;
+ 		misc2 = PCS_MISC2_MODE_SGMII_PLUS;
+ 		rate = 312500000;
+ 		break;
+@@ -470,8 +471,7 @@ static int ipq_pcs_config_mode(struct ip
+ 	if (of_property_read_bool(qpcs->dev->of_node,
+ 				  "qcom,uniphy-clkout-25mhz")) {
+ 		ret = regmap_set_bits(qpcs->regmap, PCS_CLKOUT_50M_CTRL,
+-				      PCS_CLKOUT_50M_25M_EN |
+-				      PCS_CLKOUT_50M_DIV2_SEL);
++				      PCS_CLKOUT_50M_25M_EN);
+ 		if (ret)
+ 			return ret;
+ 	}

@@ -106,3 +106,34 @@ define Device/glinet_gl-be9300
 		block-mount blockd usbutils kmod-ramoops
 endef
 TARGET_DEVICES += glinet_gl-be9300
+
+define Device/zyxel_wbe530
+	$(call Device/FitImage)
+	$(call Device/UbiFit)
+	DEVICE_VENDOR := Zyxel
+	DEVICE_MODEL := WBE530
+	DEVICE_DTS := ipq5332-zyxel-wbe530
+	DEVICE_DTS_CONFIG := config@mi01.6
+	SOC := ipq5332
+        KERNEL_LOADADDR := 0x41000000
+	SUPPORTED_DEVICES += zyxel,wbe530
+	BLOCKSIZE := 256k
+	PAGESIZE := 4096
+	KERNEL_SIZE := 8192k
+	IMAGE_SIZE := 80640k
+        VID_HDR_OFFSET := 4096
+        UBINIZE_OPTS := -m 4096 -p 256KiB -O 4096 -s 4096
+	IMAGES += sysupgrade.bin factory.bin
+	IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+	IMAGE/factory.bin := append-ubi
+	DEVICE_PACKAGES := kmod-ath12k ath12k-firmware-wbe530 \
+		kmod-qcom-ppe kmod-qrtr-smd \
+		wpad-openssl ethtool lrzsz ubi-utils wireless-regdb \
+		zyxel-reset zyxel-bootconfig mdio-tools \
+		umdns curl ca-bundle luci-app-ddns ddns-scripts uhttpd rpcd luci-ssl luci-theme-bootstrap luci-mod-admin-full \
+		miniupnpc kmod-wireguard wireguard-tools drill \
+		iw-full kmod-phy-at803x phytool kmod-phylib-qcom \
+		kmod-mtd-rw kmod-phy-qcom-qca808x ubifs-utils nand-utils mtd-utils luci-app-wireguard
+endef
+TARGET_DEVICES += zyxel_wbe530
+

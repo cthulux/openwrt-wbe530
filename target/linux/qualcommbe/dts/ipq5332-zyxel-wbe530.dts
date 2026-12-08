@@ -1,0 +1,807 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR BSD-3-Clause)
+/*
+ * Zyxel WBE530 (IPQ5332) device tree
+ *
+ * Adapted from the GL.iNet Flint 3 (GL-BE9300) port for the Zyxel WBE530.
+ *
+ * HARDWARE SUMMARY:
+ *   SoC:        Qualcomm IPQ5332 (quad-core ARM64)
+ *   RAM:        1 GiB DDR4
+ *   NOR SPI:    16 MiB Macronix MX25U12835F (SBL1, MIBIB, U-Boot, ART, MRD)
+ *   NAND SPI:   512 MiB Macronix MX35UF4GE4AD (rootfs, rootfs_1, rootfs_data, logs, ...)
+ *   Ethernet:   QCA8386 switch + QCA8084 PHY package via SGMII
+ *   WiFi 2.4G:  On-SoC IPQ5332 AHB radio
+ *   WiFi 5/6G:  QCN9224 via PCIe1
+ */
+
+/dts-v1/;
+
+#include <arm64/qcom/ipq5332.dtsi>
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/leds/common.h>
+#include <dt-bindings/clock/qcom,ipq5332-nsscc.h>
+#include <dt-bindings/clock/qcom,qca8k-nsscc.h>
+#include <dt-bindings/net/qcom,qca808x.h>
+#include <dt-bindings/reset/qcom,qca8k-nsscc.h>
+
+/ {
+	#address-cells = <0x2>;
+	#size-cells = <0x2>;
+	model = "Zyxel WBE530";
+	compatible = "zyxel,wbe530", "qcom,ipq5332-ap-mi01.6", "qcom,ipq5332-rdp468", "qcom,ipq5332";
+
+	interrupt-parent = <&intc>;
+
+	aliases {
+		serial0 = &blsp1_uart0;
+	};
+
+        chosen {
+                bootargs = "clk_ignore_unused";
+                stdout-path = "serial0:115200n8";
+        };
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		q6_host_ddr: host-ddr@4b500000 {
+			reg = <0x0 0x4b500000 0x0 0x01700000>;
+			no-map;
+		};
+
+		m3_dump: m3_dump@4cc00000 {
+			no-map;
+			reg = <0x0 0x4CC00000 0x0 0x100000>;
+		};
+
+		q6_etr_region: q6_etr_dump@1 {
+			no-map;
+			reg = <0x0 0x4CD00000 0x0 0x100000>;
+		};
+
+		q6_caldb:q6_caldb_region@4ce00000 {
+			no-map;
+			reg = <0x0 0x4CE00000 0x0 0x500000>;
+		};
+
+		mlo_mem: mlo_global_mem_0@4db00000 {
+			no-map;
+			reg = <0x0 0x4DB00000 0x0 0x01200000>;
+		};
+
+		qcn9224_pcie0: qcn9224_pcie0@4ed00000 {
+			no-map;
+			reg = <0x0 0x4ED00000 0x0 0x03200000>;
+			status = "disabled";
+		};
+
+		qcn9224_pcie1: qcn9224_pcie1@51f00000 {
+			no-map;
+			reg = <0x0 0x51F00000 0x0 0x03200000>;
+			status = "okay";
+		};
+	};
+
+
+	clocks {
+		qca8k_ref_clk: qca8k-ref-clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <50000000>;
+		};
+
+		qca8k_uniphy0_rx: qca8k-uniphy0-rx {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <0>;
+		};
+
+		qca8k_uniphy0_tx: qca8k-uniphy0-tx {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <0>;
+		};
+
+		qca8k_uniphy1_rx: qca8k-uniphy1-rx {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <312500000>;
+		};
+
+		qca8k_uniphy1_tx: qca8k-uniphy1-tx {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <312500000>;
+		};
+
+		qca8k_uniphy1_rx312p5m: qca8k-uniphy1-rx312p5m {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <312500000>;
+		};
+
+		qca8k_uniphy1_tx312p5m: qca8k-uniphy1-tx312p5m {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <312500000>;
+		};
+	};
+
+	soc@0 {
+		leds {
+			compatible = "gpio-leds";
+			pinctrl-0 = <&leds_pins>;
+			pinctrl-names = "default";
+			status = "okay";
+
+			led_2g {
+				label = "green:2g";
+				gpios = <&tlmm 36 GPIO_ACTIVE_HIGH>;
+				default-state = "off";
+			};
+		};
+
+		gpio_keys {
+			compatible = "gpio-keys";
+			pinctrl-0 = <&button_pins>;
+			pinctrl-names = "default";
+			status = "okay";
+
+			reset {
+				label = "reset";
+				linux,code = <KEY_RESTART>;
+				gpios = <&tlmm 17 GPIO_ACTIVE_LOW>;
+				linux,input-type = <1>;
+			};
+		};
+	};
+};
+
+
+/*
+ * ==========================================================================================
+ * Overwrite q6_region to match what NWA130BE (which is at hardware level the same as WBE530)
+ * ==========================================================================================
+ */
+&q6_region {
+    reg = <0x0 0x4a900000 0x0 0x2300000>;
+};
+
+
+/*
+ * ============================================================
+ * MDIO bus: QCA8084 PHY package
+ * ============================================================
+ */
+&mdio {
+	pinctrl-0 = <&mdio1_pins &mdio0_pins>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	qca8k_nsscc: clock-controller@18 {
+		compatible = "qcom,qca8084-nsscc";
+		reg = <0x18>;
+		reset-gpios = <&tlmm 51 GPIO_ACTIVE_LOW>;
+		clocks = <&qca8k_ref_clk>,
+			 <&qca8k_uniphy0_rx>,
+			 <&qca8k_uniphy0_tx>,
+			 <&qca8k_uniphy1_rx>,
+			 <&qca8k_uniphy1_tx>,
+			 <&qca8k_uniphy1_rx312p5m>,
+			 <&qca8k_uniphy1_tx312p5m>;
+		#clock-cells = <1>;
+		#reset-cells = <1>;
+		#power-domain-cells = <1>;
+	};
+
+	ethernet-phy-package@1 {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		compatible = "qcom,qca8084-package";
+		reg = <1>;
+		clocks = <&qca8k_nsscc NSS_CC_APB_BRIDGE_CLK>,
+			 <&qca8k_nsscc NSS_CC_AHB_CLK>,
+			 <&qca8k_nsscc NSS_CC_SEC_CTRL_AHB_CLK>,
+			 <&qca8k_nsscc NSS_CC_TLMM_CLK>,
+			 <&qca8k_nsscc NSS_CC_TLMM_AHB_CLK>,
+			 <&qca8k_nsscc NSS_CC_CNOC_AHB_CLK>,
+			 <&qca8k_nsscc NSS_CC_MDIO_AHB_CLK>,
+			 <&qca8k_nsscc NSS_CC_MDIO_MASTER_AHB_CLK>,
+			 <&qca8k_nsscc NSS_CC_SWITCH_CORE_CLK>;
+		clock-names = "apb_bridge", "ahb", "sec_ctrl_ahb",
+			      "tlmm", "tlmm_ahb", "cnoc_ahb", "mdio_ahb",
+			      "mdio_master_ahb", "switch_core";
+		resets = <&qca8k_nsscc NSS_CC_GEPHY_FULL_ARES>;
+
+		qcom,package-mode = <QCA808X_PCS1_SGMII_MAC_PCS0_SGMII_MAC>;
+		qcom,phy-addr-fixup = <1 2 3 4 5 6 7>;
+
+		phy0: ethernet-phy@1 {
+			compatible = "ethernet-phy-id004d.d180";
+			reg = <1>;
+			clocks = <&qca8k_nsscc NSS_CC_GEPHY0_SYS_CLK>;
+			resets = <&qca8k_nsscc NSS_CC_GEPHY0_SYS_ARES>;
+		};
+
+		phy1: ethernet-phy@2 {
+			compatible = "ethernet-phy-id004d.d180";
+			reg = <2>;
+			clocks = <&qca8k_nsscc NSS_CC_GEPHY1_SYS_CLK>;
+			resets = <&qca8k_nsscc NSS_CC_GEPHY1_SYS_ARES>;
+		};
+
+		phy2: ethernet-phy@3 {
+			compatible = "ethernet-phy-id004d.d180";
+			reg = <3>;
+			clocks = <&qca8k_nsscc NSS_CC_GEPHY2_SYS_CLK>;
+			resets = <&qca8k_nsscc NSS_CC_GEPHY2_SYS_ARES>;
+		};
+
+		phy3: ethernet-phy@4 {
+			compatible = "ethernet-phy-id004d.d180";
+			reg = <4>;
+			clocks = <&qca8k_nsscc NSS_CC_GEPHY3_SYS_CLK>;
+			resets = <&qca8k_nsscc NSS_CC_GEPHY3_SYS_ARES>;
+		};
+
+		pcs-phy@6 {
+			compatible = "qcom,qca8k-pcs-phy";
+			reg = <6>;
+			clocks = <&qca8k_nsscc NSS_CC_SRDS1_SYS_CLK>,
+				 <&qca8k_uniphy1_tx312p5m>,
+				 <&qca8k_uniphy1_rx312p5m>;
+			clock-names = "pcs", "pcs_rx_root", "pcs_tx_root";
+			resets = <&qca8k_nsscc NSS_CC_SRDS1_SYS_ARES>;
+		};
+	};
+
+	switch@10 {
+		compatible = "qca,qca8386";
+		reg = <0x10>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		resets = <&qca8k_nsscc NSS_CC_SWITCH_CORE_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC0_TX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC0_RX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC1_TX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC1_RX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC2_TX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC2_RX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC3_TX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC3_RX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC4_TX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC4_RX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC5_TX_ARES>,
+			 <&qca8k_nsscc NSS_CC_MAC5_RX_ARES>;
+		reset-names = "switch_core",
+			      "mac0_tx", "mac0_rx",
+			      "mac1_tx", "mac1_rx",
+			      "mac2_tx", "mac2_rx",
+			      "mac3_tx", "mac3_rx",
+			      "mac4_tx", "mac4_rx",
+			      "mac5_tx", "mac5_rx";
+
+		clocks = <&qca8k_nsscc NSS_CC_MAC0_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC0_RX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC0_TX_SRDS1_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC0_RX_SRDS1_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC1_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC1_RX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC1_GEPHY0_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC1_GEPHY0_RX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC2_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC2_RX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC2_GEPHY1_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC2_GEPHY1_RX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC3_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC3_RX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC3_GEPHY2_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC3_GEPHY2_RX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC4_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC4_RX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC4_GEPHY3_TX_CLK>,
+			 <&qca8k_nsscc NSS_CC_MAC4_GEPHY3_RX_CLK>;
+		clock-names = "mac0_tx", "mac0_rx", "mac0_tx_srds1", "mac0_rx_srds1",
+			      "mac1_tx", "mac1_rx", "mac1_gephy_tx", "mac1_gephy_rx",
+			      "mac2_tx", "mac2_rx", "mac2_gephy_tx", "mac2_gephy_rx",
+			      "mac3_tx", "mac3_rx", "mac3_gephy_tx", "mac3_gephy_rx",
+			      "mac4_tx", "mac4_rx", "mac4_gephy_tx", "mac4_gephy_rx";
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			port@0 {
+				reg = <0>;
+				ethernet = <&xgmac1>;
+				phy-mode = "2500base-x";
+
+				fixed-link {
+					speed = <2500>;
+					full-duplex;
+				};
+			};
+
+			port@3 {
+				reg = <3>;
+				label = "lan";
+				phy-mode = "internal";
+				phy-handle = <&phy2>;
+			};
+
+			port@4 {
+				reg = <4>;
+				label = "wan";
+				phy-mode = "internal";
+				phy-handle = <&phy3>;
+			};
+		};
+	};
+};
+
+&blsp1_uart0 {
+	pinctrl-0 = <&serial_0_pins>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+&tlmm {
+	leds_pins: leds_pinmux {
+		led_2g {
+			pins = "gpio36";
+			function = "gpio";
+			drive-strength = <8>;
+			bias-pull-down;
+		};
+	};
+
+	button_pins: button_pins {
+		reset_button {
+			pins = "gpio17";
+			function = "gpio";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+	};
+
+	mdio0_pins: mdio0-state {
+		mux_0 {
+			pins = "gpio25";
+			function = "mdc0";
+			drive-strength = <8>;
+			bias-disable;
+		};
+
+		mux_1 {
+			pins = "gpio26";
+			function = "mdio0";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+	};
+
+	qpic_snand_default_state: qpic-snand-default-state {
+		qspi_data {
+			pins = "gpio8", "gpio9", "gpio10", "gpio11";
+			function = "qspi_data";
+			drive-strength = <8>;
+			bias-pull-down;
+		};
+		qspi_cs {
+			pins = "gpio12";
+			function = "qspi_cs";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+		qspi_clk {
+			pins = "gpio13";
+			function = "qspi_clk";
+			drive-strength = <8>;
+			bias-pull-down;
+		};
+	};
+
+	qca8084_reset_pin: qca8084-reset-pin {
+		pins = "gpio51";
+		function = "gpio";
+		drive-strength = <8>;
+		bias-disable;
+	};
+
+	pcie1_default: pcie1-default-state {
+		clkreq-n-pins {
+			pins = "gpio46";
+			function = "pcie1_clk";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+
+		perst-n-pins {
+			pins = "gpio47";
+			function = "gpio";
+			drive-strength = <8>;
+			bias-pull-up;
+			output-low;
+		};
+
+		wake-n-pins {
+			pins = "gpio48";
+			function = "pcie1_wake";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+	};
+};
+
+/*
+ * ============================================================
+ * NAND FLASH (512 MiB, MX35UF4GE4AD)
+ * ============================================================
+ */
+&qpic_bam {
+	status = "okay";
+};
+
+&qpic_nand {
+	status = "okay";
+	pinctrl-0 = <&qpic_snand_default_state>;
+	pinctrl-names = "default";
+
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		nand-ecc-engine = <&qpic_nand>;
+		nand-ecc-strength = <8>;
+		nand-ecc-step-size = <512>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "rootfs";
+				reg = <0x0000000 0x5000000>;    /* 80 MiB */
+			};
+
+			partition@5000000 {
+				label = "rootfs_1";
+				reg = <0x5000000 0x5000000>;    /* 80 MiB */
+			};
+
+			partition@a000000 {
+				label = "rootfs_data";
+				reg = <0xa000000 0x7800000>;    /* 120 MiB */
+			};
+
+			partition@11800000 {
+				label = "logs";
+				reg = <0x11800000 0x2940000>;
+				read-only;
+			};
+
+			partition@14200000 {
+				label = "myzyxel";
+				reg = <0x14200000 0x1e00000>;
+				read-only;
+			};
+
+			partition@16000000 {
+				label = "gw_data";
+				reg = <0x16000000 0xa000000>;
+				read-only;
+			};
+		};
+	};
+};
+
+/*
+ * ============================================================
+ * SPI NOR FLASH (16 MiB, MX25U12835F)
+ * ============================================================
+ * Partition offsets corrected based on U-Boot smeminfo.
+ */
+&blsp1_spi0 {
+	status = "okay";
+
+	flash@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		spi-max-frequency = <50000000>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "0:SBL1";
+				reg = <0x000000 0x080000>;
+				read-only;
+			};
+
+			partition@80000 {
+				label = "0:MIBIB";
+				reg = <0x080000 0x010000>;
+				read-only;
+			};
+
+			partition@90000 {
+				label = "0:BOOTCONFIG";
+				reg = <0x090000 0x010000>;
+				read-only;
+			};
+
+			partition@a0000 {
+				label = "0:QSEE";
+				reg = <0x0a0000 0x170000>;
+				read-only;
+			};
+
+			partition@210000 {
+				label = "0:DEVCFG";
+				reg = <0x210000 0x010000>;
+				read-only;
+			};
+
+			partition@220000 {
+				label = "0:TME";
+				reg = <0x220000 0x020000>;
+				read-only;
+			};
+
+			partition@240000 {
+				label = "0:CDT";
+				reg = <0x240000 0x010000>;
+				read-only;
+			};
+
+			partition@250000 {
+				label = "0:APPSBLENV";
+				reg = <0x250000 0x010000>;
+				read-only;
+			};
+
+			partition@260000 {
+				label = "0:APPSBL";
+				reg = <0x260000 0x0a0000>;
+				read-only;
+			};
+
+			partition@300000 {
+				label = "0:ART";
+				reg = <0x300000 0x100000>;
+				read-only;
+			};
+
+			partition@400000 {
+				label = "0:BOOTCONFIG1";
+				reg = <0x400000 0x010000>;
+				read-only;
+			};
+
+			partition@410000 {
+				label = "0:QSEE_1";
+				reg = <0x410000 0x170000>;
+				read-only;
+			};
+
+			partition@580000 {
+				label = "0:DEVCFG_1";
+				reg = <0x580000 0x010000>;
+				read-only;
+			};
+
+			partition@590000 {
+				label = "0:TME_1";
+				reg = <0x590000 0x020000>;
+				read-only;
+			};
+
+			partition@5b0000 {
+				label = "0:CDT_1";
+				reg = <0x5b0000 0x010000>;
+				read-only;
+			};
+
+			partition@5c0000 {
+				label = "0:APPSBL_1";
+				reg = <0x5c0000 0x0a0000>;
+				read-only;
+			};
+
+			partition@660000 {
+				label = "mrd";
+				reg = <0x660000 0x010000>;
+				read-only;
+			};
+
+			partition@670000 {
+				label = "mrd_1";
+				reg = <0x670000 0x010000>;
+				read-only;
+			};
+
+			partition@680000 {
+				label = "reserved";
+				reg = <0x680000 0x980000>;
+				read-only;
+			};
+		};
+	};
+};
+
+/*
+ * ============================================================
+ * ETHERNET - QCA8386 switch + QCA8084 PHYs
+ * ============================================================
+ */
+
+&qcom_ppe {
+	status = "okay";
+
+	ethernet-ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		xgmac1: port@1 {
+			reg = <1>;
+			label = "eth0";
+			phy-mode = "2500base-x";
+			pcs-handle = <&pcs0_ch0>;
+			local-mac-address = [00 00 00 00 00 00];
+
+			clocks = <&nsscc NSS_CC_PORT1_MAC_CLK>,
+				 <&nsscc NSS_CC_PORT1_RX_CLK>,
+				 <&nsscc NSS_CC_PORT1_TX_CLK>;
+			clock-names = "mac", "rx", "tx";
+
+			resets = <&nsscc NSS_CC_PORT1_MAC_CLK_ARES>,
+				 <&nsscc NSS_CC_PORT1_RX_CLK_ARES>,
+				 <&nsscc NSS_CC_PORT1_TX_CLK_ARES>;
+			reset-names = "mac", "rx", "tx";
+
+			fixed-link {
+				speed = <2500>;
+				full-duplex;
+			};
+		};
+	};
+};
+
+&pcs0 {
+	status = "okay";
+};
+
+&pcs1 {
+	status = "okay";
+};
+
+/*
+ * ============================================================
+ * PCIe - QCN9224 (WiFi 5 GHz + 6 GHz)
+ * ============================================================
+ */
+
+&pcie1_phy {
+	status = "okay";
+};
+
+&pcie1 {
+	status = "okay";
+
+	pinctrl-0 = <&pcie1_default>;
+	pinctrl-names = "default";
+
+	perst-gpios = <&tlmm 47 GPIO_ACTIVE_LOW>;
+	wake-gpios = <&tlmm 48 GPIO_ACTIVE_LOW>;
+
+	pcie@0 {
+		wifi1: pcie@0 {
+			compatible = "pci17cb,1109";
+			reg = <0x00010000 0 0 0 0>;
+			memory-region = <&qcn9224_pcie1>, <&mlo_mem>;
+			memory-region-names = "host-ddr-mem", "mlo-global-mem";
+			qcom,ath12k-fw-memory-mode = <1>;
+			qcom,board-id = <0x1019>;
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+
+					wifi1_wsi_tx: endpoint {
+						remote-endpoint = <&wifi0_wsi_rx>;
+					};
+				};
+
+				port@1 {
+					reg = <1>;
+
+					wifi1_wsi_rx: endpoint {
+						remote-endpoint = <&wifi0_wsi_tx>;
+					};
+				};
+			};
+		};
+	};
+};
+
+/* Clock configuration for WiFi reference */
+&ref_48mhz_clk {
+	clock-div = <1>;
+	clock-mult = <1>;
+};
+
+&sleep_clk {
+	clock-frequency = <32000>;
+};
+
+&xo_board {
+	clock-div = <2>;
+	clock-mult = <1>;
+};
+
+&xo_clk {
+	clock-frequency = <48000000>;
+};
+
+/*
+ * ============================================================
+ * WiFi 2.4 GHz (IPQ5332 on-SoC AHB radio)
+ * ============================================================
+ */
+&wifi0 {
+	led-gpio = <&tlmm 36 GPIO_ACTIVE_HIGH>;
+	firmware-name = "ath12k/IPQ5332/hw1.0/q6_fw1.mbn",
+			"ath12k/IPQ5332/hw1.0/iu_fw.mbn";
+	memory-region = <&q6_region>, <&q6_host_ddr>, <&m3_dump>, <&q6_caldb>,
+			<&mlo_mem>, <&q6_etr_region>;
+	memory-region-names = "q6-region", "host-ddr-mem", "m3-dump", "q6-caldb",
+			      "mlo-global-mem", "q6-etr-dump";
+	qcom,board-id = <18>;
+	qcom,rproc = <&q6v5_wcss>;
+	qcom,wsi-controller;
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+
+			wifi0_wsi_tx: endpoint {
+				remote-endpoint = <&wifi1_wsi_rx>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+
+			wifi0_wsi_rx: endpoint {
+				remote-endpoint = <&wifi1_wsi_tx>;
+			};
+		};
+	};
+};
+
+&q6v5_wcss {
+	firmware-name = "ath12k/IPQ5332/hw1.0/q6_fw0.mbn";
+	qcom,bootargs_smem = <507>;
+	qcom,bootargs_version = <2>;
+	upd-firmware-names = "ath12k/IPQ5332/hw1.0/q6_fw1.mbn";
+	status = "okay";
+};
+
