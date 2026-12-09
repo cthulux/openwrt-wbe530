@@ -37,3 +37,4 @@ git-src
 .vscode*
 .backup_files.bash
 package/firmware/ath12k-firmware-wbe530/files/lib/firmware/ath12k/IPQ5332/hw1.0/cal-.*
+/flash_configs

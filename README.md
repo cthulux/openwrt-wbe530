@@ -2,6 +2,8 @@
 
 Mainline **OpenWrt** support for the **Zyxel WBE530** — Qualcomm **IPQ5332** (quad Cortex-A53) with tri-band Wi-Fi 7, a Qualcomm **QCA8386** switch, and **QCA8084** PHYs.
 
+"Based on openwrt-flint3 by Perceival." 
+
 Target: **`qualcommbe/ipq53xx`**, kernel **6.18**.
 
 > [!WARNING]
@@ -22,22 +24,24 @@ This is a dual image device, which means it can have two OS images where one is 
 
 ## Status
 
-Working, although yet work in progress..
+For me, home user is working, but there are still many issues or features to add so expect changes.
 
 | Subsystem | State |
 |---|---|
-| Boot / procd / SSH | working |
+| Boot / procd / SSH | ✅ working |
 | LAN (QCA8386 via DSA + EDMA/PPE) | working, links at 1G/2.5G |
-| VLANs (bridge-vlan on DSA) | working |
-| PPE hardware flow offload | working |
-| Wi-Fi 7, all three bands | working (requires country to be set after boot) |
-| MLO (AP MLD across 2.4/5/6 GHz) | working |
-| DFS | working |
-| 802.11k / 802.11v | working |
-| NAND sysupgrade + return to stock | working |
-| PoE | Needs test to understand if it works as expected or not |
-| Ethernet leds | Partially |
-| Device top only led | Needs test to understand if it works as expected or not |
+| VLANs (bridge-vlan on DSA) | ✅ working |
+| PPE hardware flow offload | ✅ working |
+| Wi-Fi 7, all three bands | ✅ working (requires country to be set on first boot) |
+| MLO (AP MLD across 2.4/5/6 GHz) | ✅ working |
+| NAND sysupgrade + return to stock | ✅ working |
+| PoE+ (IEEE 802.3at) | ✅ working |
+| Ethernet leds | ⚠️ work is in progress |
+| 802.11k / 802.11v | ⚠️ testing pending to understand wheter it works as expected or not |
+| DFS | ⚠️ testing pending to understand wheter it works as expected or not |
+| Device top only led | ⚠️ partially due to it is solid ON but can not be configured |
+| Clean boot log (dmesg) | ⚠️ partially, still an issue regarding "nss_cc_mac0_tx_clk_src: rcg didn't update its configuration" |
+ | /etc/fw_env.config | ❌ Not working |
 
 ## A non exaustive list of stock firmware files
 
@@ -53,26 +57,6 @@ Working, although yet work in progress..
 	'WBE530_7.40(ACLE.1)C0.zip'  
 ~~~
 
-
-## Todo
-
-List of identified things that need or might need a review:
-
-* Ethernet: With the help of AI I was able to make it work with modifications of QCA8084 driver. An eye has to be keept on this so to ensure it keeps working when upgrading to new kernel or ethernet modules.
-Patches:
-
-> target/linux/qualcommbe/patches-6.18/0942-net-dsa-qca-add-qca8386-driver.patch  
-> target/linux/qualcommbe/patches-6.18/0943-net-phy-qca808x-bring-up-UNIPHY1-SerDes-in-switch-mo.patch  
-	target/linux/qualcommbe/patches-6.18/0944-net-phy-qca808x-configure-switch-core-memories-in-swi.patch
-> target/linux/qualcommbe/patches-6.18/0945-net-phy-qca808x-ignore-clk-set-rate-error.patch  
-> target/linux/qualcommbe/patches-6.18/0946-clk-qcom-nsscc-qca8k-mark-bridge-clocks-critical.patch  
-> target/linux/qualcommbe/patches-6.18/0947-net-ethernet-qualcomm-ppe-allow-qca-dsa-tag-passthrough.patch  
-> target/linux/qualcommbe/patches-6.18/0948-net-ethernet-qualcomm-ppe-allow-sgmii-2500-gmac.patch  
-> target/linux/qualcommbe/patches-6.18/998-pcs-ipq9574-50mhz-clkout-and-2500basex-mac.patch  
-> target/linux/qualcommbe/patches-6.18/9999-net-pcs-qcom-ipq9574-use-sgmii-plus-mac-0x820-for-2500basex.patch  
-
-* Audit boot log so to fix warnings that eventhough they do not prevent it to boot are not desirable.
-* Make /etc/fw_env.config at least for reading
 
 ## Known issues
 
@@ -140,7 +124,7 @@ Hardware version      : Zyxel WBE530 IPQ53XX
 Serial number         : (HERE IS THE SERIAL NUMBER!)
 SNMP MIB level & OID  : 0606702736455030708091021121314151617181920
 Main feature bit      : 0
-Other feature bits    : e1 8b 00 00 00 00 00 00 00 00 88 00 00 00 00 00
+Other feature bits    : (HIDDEN CONTENT)
                         05 00 00 00 00 00 00 00 00 00 00 00 00 00
 HW test flag          : 0
 MFG flag              : 0
