@@ -136,12 +136,30 @@
 			compatible = "gpio-leds";
 			pinctrl-0 = <&leds_pins>;
 			pinctrl-names = "default";
-			status = "okay";
 
-			led_2g {
-				label = "green:2g";
-				gpios = <&tlmm 36 GPIO_ACTIVE_HIGH>;
-				default-state = "off";
+			led_blue {
+				color = <LED_COLOR_ID_BLUE>;
+				function = LED_FUNCTION_STATUS;
+				gpios = <&tlmm 22 GPIO_ACTIVE_HIGH>;
+			};
+
+			led_green {
+				color = <LED_COLOR_ID_GREEN>;
+				function = LED_FUNCTION_STATUS;
+				gpios = <&tlmm 31 GPIO_ACTIVE_HIGH>;
+				default-state = "on";
+			};
+
+			led_white {
+				color = <LED_COLOR_ID_WHITE>;
+				function = LED_FUNCTION_STATUS;
+				gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>;
+			};
+
+			led_amber {
+				color = <LED_COLOR_ID_AMBER>;
+				function = LED_FUNCTION_STATUS;
+				gpios = <&tlmm 44 GPIO_ACTIVE_HIGH>;
 			};
 		};
 
@@ -239,6 +257,26 @@
 			reg = <3>;
 			clocks = <&qca8k_nsscc NSS_CC_GEPHY2_SYS_CLK>;
 			resets = <&qca8k_nsscc NSS_CC_GEPHY2_SYS_ARES>;
+
+			leds {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				led@0 {
+					reg = <0>;
+					color = <LED_COLOR_ID_AMBER>;
+					function = LED_FUNCTION_LAN;
+					function-enumerator = <2>;
+					linux,default-trigger = "netdev";
+				};
+
+				led@1 {
+					reg = <1>;
+					color = <LED_COLOR_ID_YELLOW>;
+					function = LED_FUNCTION_LAN;
+					linux,default-trigger = "netdev";
+				};
+			};
 		};
 
 		phy3: ethernet-phy@4 {
@@ -246,6 +284,26 @@
 			reg = <4>;
 			clocks = <&qca8k_nsscc NSS_CC_GEPHY3_SYS_CLK>;
 			resets = <&qca8k_nsscc NSS_CC_GEPHY3_SYS_ARES>;
+
+			leds {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				led@0 {
+					reg = <0>;
+					color = <LED_COLOR_ID_AMBER>;
+					function = LED_FUNCTION_WAN;
+					function-enumerator = <2>;
+					linux,default-trigger = "netdev";
+				};
+
+				led@1 {
+					reg = <1>;
+					color = <LED_COLOR_ID_YELLOW>;
+					function = LED_FUNCTION_WAN;
+					linux,default-trigger = "netdev";
+				};
+			};
 		};
 
 		pcs-phy@6 {
@@ -352,8 +410,8 @@
 
 &tlmm {
 	leds_pins: leds_pinmux {
-		led_2g {
-			pins = "gpio36";
+		status_leds {
+			pins = "gpio22", "gpio31", "gpio32", "gpio44";
 			function = "gpio";
 			drive-strength = <8>;
 			bias-pull-down;

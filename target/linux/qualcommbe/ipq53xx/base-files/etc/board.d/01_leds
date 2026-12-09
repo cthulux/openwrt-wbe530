@@ -12,6 +12,13 @@ case "$board" in
 ubnt,u7-pro-xgs)
 	ucidef_set_led_wlan "wifi" "wifi" "blue:wlan" "phy0radio"
 	;;
+zyxel,wbe530)
+	ucidef_set_led_default "status" "Status" "green:status" "1"
+	ucidef_set_led_netdev "lan" "LAN" "90000.mdio-1:03:yellow:lan" "lan" "link_10 link_100 link_1000 tx rx"
+	ucidef_set_led_netdev "lan-2g5" "LAN 2.5G" "90000.mdio-1:03:amber:lan-2" "lan" "link_2500 tx rx"
+	ucidef_set_led_netdev "wan" "WAN" "90000.mdio-1:04:yellow:wan" "wan" "link_10 link_100 link_1000 tx rx"
+	ucidef_set_led_netdev "wan-2g5" "WAN 2.5G" "90000.mdio-1:04:amber:wan-2" "wan" "link_2500 tx rx"
+	;;
 esac
 
 board_config_flush

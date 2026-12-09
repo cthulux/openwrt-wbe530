@@ -1,0 +1,25 @@
+--- a/drivers/net/dsa/qca/Kconfig
++++ b/drivers/net/dsa/qca/Kconfig
+@@ -15,6 +15,15 @@ config NET_DSA_QCA8K
+ 	  This enables support for the Qualcomm Atheros QCA8K Ethernet
+ 	  switch chips.
+ 
++config NET_DSA_QCA8386
++	tristate "Qualcomm Atheros QCA8386 Ethernet switch support"
++	depends on NET_DSA
++	select NET_DSA_TAG_QCA
++	select REGMAP
++	help
++	  This enables support for the Qualcomm Atheros QCA8386 Ethernet
++	  switch chip.
++
+ config NET_DSA_QCA8K_LEDS_SUPPORT
+ 	bool "Qualcomm Atheros QCA8K LED support"
+ 	depends on NET_DSA_QCA8K
+--- a/drivers/net/dsa/qca/Makefile
++++ b/drivers/net/dsa/qca/Makefile
+@@ -5,3 +5,4 @@ ifdef CONFIG_NET_DSA_QCA8K_LEDS_SUPPORT
+ qca8k-y				+= qca8k-leds.o
+ endif
+ obj-$(CONFIG_NET_DSA_AR9331)	+= ar9331.o
++obj-$(CONFIG_NET_DSA_QCA8386)	+= qca8386.o
