@@ -36,12 +36,37 @@ For me, home user is working, but there are still many issues or features to add
 | MLO (AP MLD across 2.4/5/6 GHz) | ✅ working |
 | NAND sysupgrade + return to stock | ✅ working |
 | PoE+ (IEEE 802.3at) | ✅ working |
-| Ethernet leds | ⚠️ work is in progress |
+| Ethernet leds | ✅ working |
+| Device top only led | ✅ working |
+| DFS | ✅ working $*^1$ |
 | 802.11k / 802.11v | ⚠️ testing pending to understand wheter it works as expected or not |
-| DFS | ⚠️ testing pending to understand wheter it works as expected or not |
-| Device top only led | ⚠️ partially due to it is solid ON but can not be configured |
-| Clean boot log (dmesg) | ⚠️ partially, still an issue regarding "nss_cc_mac0_tx_clk_src: rcg didn't update its configuration" |
+| Clean boot log (dmesg) $*^2$ | ⚠️ partially, still an issue regarding "nss_cc_mac0_tx_clk_src: rcg didn't update its configuration" |
  | /etc/fw_env.config | ❌ Not working |
+
+$*^1$: These log lines show it is working:
+~~~
+Wed Dec  9 20:37:23 2026 daemon.notice hostapd: phy0.1-ap0: interface state HT_SCAN->DFS  
+Wed Dec  9 20:37:23 2026 daemon.notice hostapd: phy0.1-ap0: DFS-CAC-START freq=5500 chan=100 sec_chan=1, width=1, seg0=106, seg1=0, cac_time=60s  
+Wed Dec  9 20:38:24 2026 daemon.notice hostapd: phy0.1-ap0: DFS-CAC-COMPLETED success=1 freq=5500 ht_enabled=0 chan_offset=0 chan_width=3 cf1=5530 cf2=0 radar_detected=0  
+Wed Dec  9 20:38:24 2026 daemon.notice hostapd: phy0.1-ap0: interface state DFS->ENABLED
+~~~
+
+$*^2$: During boot, kernel prints the following message:  
+~~~
+OF: reserved mem: OVERLAP DETECTED!
+wcss@4a900000 (0x4a900000--0x4cc00000) overlaps with host-ddr@4b500000 (0x4b500000--0x4cc00000)
+~~~  
+This is expected and intentional, not a bug.  
+  
+The Qualcomm firmware for the IPQ5332 expects two reserved memory regions that share the same physical address range:  
+  
+q6_region (defined as wcss@4a900000): the first 12 MiB (from 0x4a900000 to 0x4b500000) hold the Q6 firmware images.  
+  
+host-ddr (defined as q6_ipq5332_data@4b500000): the remaining 23 MiB (from 0x4b500000 to 0x4cc00000) are used for the BDF (board data file) and the host DDR window for the UserPD.  
+  
+The kernel's of_reserved_mem subsystem detects that the two regions overlap and prints a warning. The firmware and the driver (ath12k) rely on this exact layout, so the overlap must not be "fixed". Removing it would break Wi-Fi initialization.  
+  
+This behavior is identical to the reference design (Qualcomm IPQ5332 RDP468) and the Zyxel NWA130BE, as documented in the upstream device tree and the community ports.  
 
 ## A non exaustive list of stock firmware files
 
@@ -66,10 +91,10 @@ The 3 radio macaddresses are get the same value. As workaoround you have to spec
 - **Waiting for root device /dev/ubiblock0_1**
 At some point, during testing different builds, I come up with this issue where after flashing an image the device doesn't boot because it is waiting for the rootfs. In order to fix it, you have to erase the rootfs partition from ubi script with:
 
-~~~~
+~~~
 echo 'Erasing rootfs partition to avoid UBI sequence number errors...'
 nand erase 0x0 0x5000000
-~~~~
+~~~
 
 The following are issues mentioned in [perceival's Flint 3 tree](https://github.com/perceival/openwrt-flint3) that may or may not apply to this port. Further testing is needed so to refine this list of issues:
 

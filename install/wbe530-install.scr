@@ -59,7 +59,7 @@ exit 1
 fi
 
 echo '---------- Enable once if after flash, on booting the new image you have this error ( Waiting for root device /dev/ubiblock0_1...) ----------'
-#nand erase 0x0 0x5000000
+nand erase 0x0 0x5000000
 
 setenv full_update_only 0
 xtract_n_flash $imgaddr openwrt-ubi rootfs || exit 1
