@@ -382,7 +382,7 @@ Creation of firmware-2.bin
   --output=firmware-2.bin
 ~~~
 
-For refference, this is my working image:
+For refference, the set of working ath12k files:
 
 ~~~
 root@zyxel_wbe530:~# find /lib/firmware/ath12k/
