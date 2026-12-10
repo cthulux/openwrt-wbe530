@@ -3,7 +3,7 @@
 Mainline **OpenWrt** support for the **Zyxel WBE530** — Qualcomm **IPQ5332** (quad Cortex-A53) with tri-band Wi-Fi 7, a Qualcomm **QCA8386** switch, and **QCA8084** PHYs.
 
 | Top overview | Back overview |
-|--------------|---------------|
+|:------------:|:-------------:|
 |<img src="https://www.zyxel.com/sites/zyxel/files/library/assets/products/wbe530/img_wbe530_p_1000x1000.jpg" width="40%" height="40%">|<img src="https://www.zyxel.com/sites/zyxel/files/library/assets/products/wbe530/img_wbe530_r_1000x1000.jpg" width="40%" height="40%">|
 
 "Based on openwrt-flint3 by Perceival." 
@@ -33,7 +33,7 @@ For me, home user is working, but there are still many issues or features to add
 | Subsystem | State |
 |---|---|
 | Boot / procd / SSH | ✅ working |
-| LAN (QCA8386 via DSA + EDMA/PPE) | working, links at 1G/2.5G |
+| LAN (QCA8386 via DSA + EDMA/PPE) | ✅working, links at 1G/2.5G |
 | VLANs (bridge-vlan on DSA) | ✅ working |
 | PPE hardware flow offload | ✅ working |
 | Wi-Fi 7, all three bands | ✅ working (requires country to be set on first boot) |
@@ -104,7 +104,6 @@ nand erase 0x0 0x5000000
 The following are issues mentioned in [perceival's Flint 3 tree](https://github.com/perceival/openwrt-flint3) that may or may not apply to this port. Further testing is needed so to refine this list of issues:
 
 - **ath12k firmware hang under sustained load.** After hours with many clients, the Q6 can take a fatal error. The firmware coredump is released automatically and the radios recover in seconds. The cause of the crash itself is still open; reported upstream.
-- **Regulatory domain requires manual configuration.** The ath12k firmware is "self-managed" and defaults to US rules if no country is set. Users must set their country in `/etc/config/wireless` (or via LuCI) for the radios to register properly and for legal operation in their region.
 - **PPE WAN RX FIFO overruns.** Roughly 0.07–0.09 % of packets at ~1.9 Gbit/s.
 - **802.11r is incompatible with MLO.** hostapd's FT code has no MLD awareness — do not enable 11r on an MLO SSID. 11k/11v are fine.
 
@@ -130,7 +129,8 @@ Compiled images land in `bin/targets/qualcommbe/ipq53xx/`.
 
 You may need to unlock your bootloader through the Waiver program
 
-I don't know if this step is strictly necesary or not, I just did it.
+I don't know if this step is strictly necesary or not, I do not remember I ended it (I suspect it apply for stock firmware > 7.10)
+If you want to go the right and secure path just do it as it is the official path that opens the door for non stock firmware.
 
 1) Get serial your device Serial number
     + Its printed on the back of your device: S/N: "S2...""
@@ -385,12 +385,11 @@ Creation of firmware-2.bin
 For refference, this is my working image:
 
 ~~~
-root@openwrt_wbe530:~# find /lib/firmware/ath12k/
+root@zyxel_wbe530:~# find /lib/firmware/ath12k/
 /lib/firmware/ath12k/
 /lib/firmware/ath12k/IPQ5332
 /lib/firmware/ath12k/IPQ5332/hw1.0
 /lib/firmware/ath12k/IPQ5332/hw1.0/board-2.bin
-/lib/firmware/ath12k/IPQ5332/hw1.0/board.bin
 /lib/firmware/ath12k/IPQ5332/hw1.0/iu_fw.mbn
 /lib/firmware/ath12k/IPQ5332/hw1.0/q6_fw0.mbn
 /lib/firmware/ath12k/IPQ5332/hw1.0/q6_fw1.mbn
@@ -398,10 +397,8 @@ root@openwrt_wbe530:~# find /lib/firmware/ath12k/
 /lib/firmware/ath12k/IPQ5332/hw1.0/cal-ahb-c000000.wifi.bin
 /lib/firmware/ath12k/QCN9274
 /lib/firmware/ath12k/QCN9274/hw2.0
-/lib/firmware/ath12k/QCN9274/hw2.0/amss.bin
 /lib/firmware/ath12k/QCN9274/hw2.0/amss_dualmac.bin
 /lib/firmware/ath12k/QCN9274/hw2.0/board-2.bin
-/lib/firmware/ath12k/QCN9274/hw2.0/board.bin
 /lib/firmware/ath12k/QCN9274/hw2.0/firmware-2.bin
 /lib/firmware/ath12k/QCN9274/hw2.0/m3.bin
 /lib/firmware/ath12k/QCN9274/hw2.0/regdb.bin
@@ -420,10 +417,25 @@ From least to most invasive:
 
 Once IPQ5332 architecture lands in upstream OpenWRT this port will be integrated.
 
+## Performance Tuning (Optional)
+
+When using the WBE530 in routed/NAT mode at 2.5 Gbps, enable hardware flow offloading (`qcom_ppe`) and multi-core packet steering:
+
+```sh
+uci set firewall.@defaults[0].flow_offloading='1'
+uci set firewall.@defaults[0].flow_offloading_hw='1'
+uci commit firewall
+/etc/init.d/firewall restart
+
+uci set network.globals.packet_steering='1'
+uci commit network
+/etc/init.d/network reload
+```
+
 ## Links
 
 - Forum thread: TBD
-- Device page: TBD
+- Device source code: https://github.com/cthulux/openwrt-wbe530/tree/zyxel-wbe530
 
 ## Credits
 
