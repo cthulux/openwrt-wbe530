@@ -1,0 +1,12 @@
+#!/bin/sh
+
+. /lib/functions.sh
+
+case "$(board_name)" in
+zyxel,wbe530)
+	uci set system.system.zram_comp_algo='lz4'
+	uci commit system
+	;;
+esac
+
+exit 0

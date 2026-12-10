@@ -128,12 +128,11 @@ define Device/zyxel_wbe530
 	IMAGE/factory.bin := append-ubi
 	DEVICE_PACKAGES := kmod-ath12k ath12k-firmware-wbe530 \
 		kmod-qcom-ppe kmod-qrtr-smd \
-		wpad-openssl ethtool lrzsz ubi-utils wireless-regdb \
-		zyxel-reset zyxel-bootconfig mdio-tools \
-		umdns curl ca-bundle luci-app-ddns ddns-scripts uhttpd rpcd luci-ssl luci-theme-bootstrap luci-mod-admin-full \
-		miniupnpc kmod-wireguard wireguard-tools drill \
-		iw-full kmod-phy-at803x phytool kmod-phylib-qcom \
-		kmod-mtd-rw kmod-phy-qcom-qca808x ubifs-utils nand-utils mtd-utils luci-app-wireguard
+		wpad-openssl wireless-regdb \
+		zyxel-reset zyxel-bootconfig \
+		kmod-lib-lz4 zram-swap \
+		kmod-phy-at803x kmod-phylib-qcom \
+		kmod-phy-qcom-qca808x kmod-dsa-qca8386
 endef
 TARGET_DEVICES += zyxel_wbe530
 
