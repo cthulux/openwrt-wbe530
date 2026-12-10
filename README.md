@@ -35,7 +35,7 @@ For me, home user is working, but there are still many issues or features to add
 | Boot / procd / SSH | ✅ working |
 | LAN (QCA8386 via DSA + EDMA/PPE) | ✅working, links at 1G/2.5G |
 | VLANs (bridge-vlan on DSA) | ✅ working |
-| PPE hardware flow offload | ✅ working |
+| PPE ~~hardware~~ software flow offload | ✅ working |
 | Wi-Fi 7, all three bands | ✅ working (requires country to be set on first boot) |
 | MLO (AP MLD across 2.4/5/6 GHz) | ✅ working |
 | NAND sysupgrade + return to stock | ✅ working |
@@ -419,11 +419,10 @@ Once IPQ5332 architecture lands in upstream OpenWRT this port will be integrated
 
 ## Performance Tuning (Optional)
 
-When using the WBE530 in routed/NAT mode at 2.5 Gbps, enable hardware flow offloading (`qcom_ppe`) and multi-core packet steering:
+When using the WBE530 in routed/NAT mode at 2.5 Gbps, enable software flow offloading and multi-core packet steering:
 
 ```sh
 uci set firewall.@defaults[0].flow_offloading='1'
-uci set firewall.@defaults[0].flow_offloading_hw='1'
 uci commit firewall
 /etc/init.d/firewall restart
 
