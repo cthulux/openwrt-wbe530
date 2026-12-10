@@ -39,6 +39,7 @@ For me, home user is working, but there are still many issues or features to add
 | Ethernet leds | ✅ working |
 | Device top only led | ✅ working |
 | DFS | ✅ working $*^1$ |
+| Reboot/reset button (gpio17) | ✅ working (1 sec press reboot, 10 sec factory resset) |
 | 802.11k / 802.11v | ⚠️ testing pending to understand wheter it works as expected or not |
 | Clean boot log (dmesg) $*^2$ | ⚠️ partially, still an issue regarding "nss_cc_mac0_tx_clk_src: rcg didn't update its configuration" |
  | /etc/fw_env.config | ❌ Not working |
