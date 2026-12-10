@@ -2,6 +2,8 @@
 
 Mainline **OpenWrt** support for the **Zyxel WBE530** — Qualcomm **IPQ5332** (quad Cortex-A53) with tri-band Wi-Fi 7, a Qualcomm **QCA8386** switch, and **QCA8084** PHYs.
 
+![Zyxel WBE530 Overview](https://www.zyxel.com/sites/zyxel/files/library/assets/products/wbe530/img_wbe530_p_1000x1000.jpg)
+
 "Based on openwrt-flint3 by Perceival." 
 
 Target: **`qualcommbe/ipq53xx`**, kernel **6.18**.
