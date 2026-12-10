@@ -1,0 +1,16 @@
+#!/bin/sh
+
+. /lib/functions.sh
+
+case "$(board_name)" in
+zyxel,wbe530)
+	cat << 'INFO' > /etc/device_info
+DEVICE_MANUFACTURER='Zyxel'
+DEVICE_MANUFACTURER_URL='https://zyxel.com'
+DEVICE_PRODUCT='WBE530'
+DEVICE_REVISION='v1'
+INFO
+	;;
+esac
+
+exit 0
