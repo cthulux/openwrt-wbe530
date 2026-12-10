@@ -127,12 +127,9 @@ define Device/zyxel_wbe530
 	IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
 	IMAGE/factory.bin := append-ubi
 	DEVICE_PACKAGES := kmod-ath12k ath12k-firmware-wbe530 \
-		kmod-qcom-ppe kmod-qrtr-smd \
-		wpad-openssl wireless-regdb \
-		zyxel-reset zyxel-bootconfig \
+		kmod-qcom-ppe kmod-qrtr-smd kmod-phy-qcom-qca808x \
+		wpad-openssl zyxel-reset zyxel-bootconfig \
 		kmod-lib-lz4 zram-swap \
-		kmod-phy-at803x kmod-phylib-qcom \
-		kmod-phy-qcom-qca808x kmod-dsa-qca8386
 endef
 TARGET_DEVICES += zyxel_wbe530
 
