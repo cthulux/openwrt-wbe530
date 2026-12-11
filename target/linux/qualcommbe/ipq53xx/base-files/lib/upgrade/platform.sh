@@ -44,7 +44,15 @@ platform_do_upgrade() {
 		fit_do_upgrade "$1"
 		;;
 	zyxel,wbe530)
-		CI_UBIPART="rootfs"
+		local mtdnum="$(cat /sys/class/ubi/ubi0/mtd_num 2>/dev/null)"
+		case "$mtdnum" in
+		1)
+			CI_UBIPART="rootfs_1"
+			;;
+		*)
+			CI_UBIPART="rootfs"
+			;;
+		esac
 		nand_do_upgrade "$1"
 		;;
 	*)
