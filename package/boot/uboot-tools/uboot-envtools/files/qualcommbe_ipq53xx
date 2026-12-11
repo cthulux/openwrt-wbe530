@@ -14,6 +14,9 @@ gl.inet,gl-be6500)
 gl.inet,gl-be9300)
 	ubootenv_add_mmc "0:APPSBLENV" "" "0x0" "0x40000"
 	;;
+zyxel,wbe530)
+    	ubootenv_add_mtd "0:APPSBLENV" "0x0" "0x10000" "0x10000" "1"
+    	;;
 esac
 
 config_load ubootenv
