@@ -13,9 +13,9 @@ zyxel,wbe530)
 
 		for i in $(seq 1 15); do
 			if [ -f /etc/config/wireless ] && \
-			   uci -q get wireless.radio0 >/dev/null && \
-			   uci -q get wireless.radio1 >/dev/null && \
-			   uci -q get wireless.radio2 >/dev/null; then
+			   uci -q get wireless.default_radio0 >/dev/null && \
+			   uci -q get wireless.default_radio1 >/dev/null && \
+			   uci -q get wireless.default_radio2 >/dev/null; then
 				break
 			fi
 			sleep 1
@@ -25,11 +25,11 @@ zyxel,wbe530)
 
 		changed=0
 		for idx in 0 1 2; do
-			uci -q get "wireless.radio${idx}" >/dev/null || continue
-			cur=$(uci -q get "wireless.radio${idx}.macaddr")
+			uci -q get "wireless.default_radio${idx}" >/dev/null || continue
+			cur=$(uci -q get "wireless.default_radio${idx}.macaddr")
 			if [ -z "$cur" ]; then
 				mac=$(macaddr_add "$base_mac" $((idx + 2)))
-				[ -n "$mac" ] && uci set "wireless.radio${idx}.macaddr=$mac" && changed=1
+				[ -n "$mac" ] && uci set "wireless.default_radio${idx}.macaddr=$mac" && changed=1
 			fi
 		done
 
