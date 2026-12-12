@@ -436,7 +436,7 @@ uci commit network
 ## Links
 
 - [OpenWRT Forum thread] (https://forum.openwrt.org/t/wip-zyxel-wbe530-wi-fi-7-ap-ipq5332-qcn9274-qca8386/256221/5)
-- [Git Device source code] (https://github.com/cthulux/openwrt-wbe530/tree/zyxel-wbe530)
+- [Git Device source code] (https://github.com/cthulux/openwrt-wbe530)
 
 ## Credits
 
