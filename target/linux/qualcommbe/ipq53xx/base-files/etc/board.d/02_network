@@ -33,12 +33,7 @@ ipq53xx_setup_interfaces()
 		;;
 	zyxel,wbe530)
 		ucidef_set_interfaces_lan_wan "lan" "wan"
-		mtd=$(find_mtd_index myzyxel)
-		if [ -n "$mtd" ]; then
-			lan_mac=$(dd if="/dev/mtd$mtd" bs=4096 skip=3970 count=4 2>/dev/null | tr -c '0-9A-Fa-f_wbeWBE' '\n' | sed -n 's/.*[Ww][Bb][Ee]530_\([0-9a-fA-F]\{12\}\).*/\1/p' | grep -iv '001349000001' | head -n 1)
-			[ -n "$lan_mac" ] || lan_mac=$(tr -c '0-9A-Fa-f_wbeWBE' '\n' < "/dev/mtd$mtd" | sed -n 's/.*[Ww][Bb][Ee]530_\([0-9a-fA-F]\{12\}\).*/\1/p' | grep -iv '001349000001' | head -n 1)
-			lan_mac=$(echo "$lan_mac" | sed 's/\(..\)/\1:/g;s/:$//' | tr 'A-F' 'a-f')
-		fi
+		lan_mac=$(mtd_get_mac_binary "mrd" 0xfff8)
 		if [ -n "$lan_mac" ]; then
 			wan_mac=$(macaddr_add "$lan_mac" 1)
 			ucidef_set_network_device_mac "lan" "$lan_mac"

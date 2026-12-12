@@ -128,8 +128,8 @@ define Device/zyxel_wbe530
 	IMAGE/factory.bin := append-ubi
 	DEVICE_PACKAGES := kmod-ath12k ath12k-firmware-wbe530 \
 		kmod-qcom-ppe kmod-qrtr-smd kmod-phy-qcom-qca808x kmod-ath12k-thermal \
-		wpad-openssl zyxel-reset zyxel-bootconfig \
-		kmod-lib-lz4 zram-swap \
+		wpad-openssl zyxel-reset zyxel-bootconfig uboot-envtools \
+		kmod-lib-lz4 zram-swap
 endef
 TARGET_DEVICES += zyxel_wbe530
 
