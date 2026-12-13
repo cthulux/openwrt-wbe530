@@ -66,7 +66,8 @@ platform_check_image() {
 	[ "$#" -gt 1 ] && return 1
 
 	case "$(board_name)" in
-	gl.inet,gl-be6500|	zyxel,wbe530)
+	gl.inet,gl-be6500|\
+	zyxel,wbe530)
 		return 0
 		;;
 	gl.inet,gl-be9300)
