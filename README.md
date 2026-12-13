@@ -28,7 +28,8 @@ This is a dual image device, which means it can have two OS images where one is 
 
 ## Status
 
-For me, home user is working, but there are still many issues or features to add so expect changes.
+I've been working on this port for over 4 months (as of December 12, 2026). For my daily use as a demanding home user, it is fully working and stable.
+If you encounter any issues or would like to help extend working or non-working features, feel free to open an issue or reach out. Assuming no major bugs or missing features arise, the next step will be submitting it for upstream inclusion in OpenWrt.
 
 | Subsystem | State |
 |---|---|
@@ -46,7 +47,7 @@ For me, home user is working, but there are still many issues or features to add
 | Reboot/reset button (gpio17) | ✅ working (1 sec press reboot, 10 sec factory resset) |
 | /etc/fw_env.config | ✅ working |
 | 802.11k / 802.11v | ⚠️ testing pending to understand wheter it works as expected or not |
-| Clean boot log (dmesg) $*^2$ | ⚠️ partially, still an issue regarding "nss_cc_mac0_tx_clk_src: rcg didn't update its configuration" |
+| Clean boot log (dmesg) $*^2$ | ⚠️ partially, still an issue regarding "nss_cc_mac0_tx_clk_src: rcg didn't update its configuration" This is a harmless warning since the device boots and works properly |
 | PPE hardware flow offload | ❌ not working due to "it's not even available in upstream linux drivers for IPQ53xx/54xx and IPQ95xx" as of 11Dec2026 |
 
 
