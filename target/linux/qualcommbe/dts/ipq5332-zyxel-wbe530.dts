@@ -39,7 +39,7 @@
 	};
 
         chosen {
-                bootargs = "clk_ignore_unused";
+                bootargs = "clk_ignore_unused loglevel=7";
                 stdout-path = "serial0:115200n8";
         };
 
@@ -746,7 +746,7 @@
 
 /*
  * ============================================================
- * PCIe - QCN9224 (WiFi 5 GHz + 6 GHz)
+ * PCIe - QCN9274 (WiFi 6 GHz)
  * ============================================================
  */
 
@@ -817,7 +817,7 @@
 
 /*
  * ============================================================
- * WiFi 2.4 GHz (IPQ5332 on-SoC AHB radio)
+ * WiFi 2.4 GHz + 5 GHz (IPQ5332 on-SoC AHB radio)
  * ============================================================
  */
 &wifi0 {
@@ -828,7 +828,7 @@
 			<&mlo_mem>, <&q6_etr_region>;
 	memory-region-names = "q6-region", "host-ddr-mem", "m3-dump", "q6-caldb",
 			      "mlo-global-mem", "q6-etr-dump";
-	qcom,board-id = <18>;
+	qcom,board-id = <0x12>;
 	qcom,rproc = <&q6v5_wcss>;
 	qcom,wsi-controller;
 	status = "okay";
